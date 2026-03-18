@@ -1,0 +1,66 @@
+---
+title: Maintenance
+description: The OroCloud application maintenance tool — commands, configuration, and best practices for managing your Oro application environment.
+---
+
+The OroCloud application maintenance tool (`orocloud-cli`) helps you run and control complex maintenance operations with your existing Oro application environment hosted in OroCloud.
+
+## Before you begin
+
+If you plan to deploy a custom version of the Oro application from a private repository:
+
+- Share the repository URL with the OroCloud Support Team
+- Authorize access to your custom repository for the SSH key provided by Oro Support
+
+### Connect via VPN
+
+You will receive the OroCloud access information — server IP address, username, and the `.ovpn` configuration file. See [Connect VPN](/cloud/connect-vpn) for OS-specific instructions.
+
+### Connect via SSH
+
+Configure your password and SSH key using [SSH Access](/cloud/onboarding/ssh-access) and connect to VPN. There are multiple ways to connect:
+
+1. Use the IP address and username provided by Oro Support
+2. Get the IP address from Google Cloud Console
+3. Use `gcloud CLI`: run `gcloud compute instances list` to list VMs and `gcloud compute ssh ocom-yourproject-prod1-maint1 --internal-ip` to connect
+
+### Connect via SFTP
+
+SFTP provides a way to transfer large amounts of data to your OroCloud environment. To get SFTP access:
+
+1. Create a ticket in the support portal with the following information:
+   - The exact instance (staging, production, etc.)
+   - Email of the person who will use the SFTP account
+   - A username and/or your public SSH key
+   - A list of IPs from which SFTP connections are allowed
+2. Once access is granted, the support team will update the ticket with the SFTP server IP address and send the account password to the email provided.
+
+<Note>
+OroCloud supports both username+password and SSH key authentication for SFTP.
+</Note>
+
+## In this section
+
+<CardGroup cols={2}>
+  <Card title="Maintenance commands" icon="terminal" href="/cloud/maintenance/basic-use">
+    Core commands for deployment, upgrade, backup, media management, and more.
+  </Card>
+  <Card title="Advanced configuration" icon="sliders" href="/cloud/maintenance/advanced-use">
+    Configure orocloud.yaml for webserver settings, WAF rules, mail settings, and sanitization.
+  </Card>
+  <Card title="Environment variables" icon="variable" href="/cloud/maintenance/env-vars">
+    Add and manage environment variables for your application.
+  </Card>
+  <Card title="Patches" icon="bandage" href="/cloud/maintenance/patches">
+    Apply patches during deployment or to a running application.
+  </Card>
+  <Card title="Scheduled tasks" icon="clock" href="/cloud/maintenance/scheduled-tasks">
+    Configure cron jobs for your OroCloud environment.
+  </Card>
+  <Card title="Error processing and logs" icon="triangle-exclamation" href="/cloud/maintenance/errors">
+    Use GCP Error Reporting and Logs Explorer to monitor and troubleshoot issues.
+  </Card>
+  <Card title="FAQ" icon="circle-question" href="/cloud/maintenance/faq">
+    Frequently asked questions about OroCloud maintenance operations.
+  </Card>
+</CardGroup>

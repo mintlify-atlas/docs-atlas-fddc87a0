@@ -1,0 +1,45 @@
+---
+title: Environment Variables
+description: How to add, remove, and configure environment variables for your OroCloud application using orocloud.yaml.
+---
+
+Environment variables can be configured for application usage in the `orocloud.yaml` file:
+
+```yaml
+---
+orocloud_options:
+  application:
+    env_vars:
+      COMPOSER_AUTH: '{"http-basic":{"example.org":{"username":"username","password":"password"}}'
+      COMPOSER_AUTH1: '{"gitlab-oauth":{"gitlab.example.org":"ThisTokenIsNotSoSecretChangeIt"},"gitlab-domains":["gitlab.example.org"]}'
+      COMPOSER_AUTH2: '{"gitlab-oauth":{"gitlab.com":"ThisTokenIsNotSoSecretChangeIt"}}'
+      COMPOSER_AUTH5: '{"github-oauth":{"github.com":"ThisTokenIsNotSoSecretChangeIt"}}'
+```
+
+- **`env_vars`** — a hash where the key is the environment variable name and the value is its value.
+
+<Warning>
+Environment variables are always strings and are not automatically cast to integer, null, or other types. Never pass an empty environment variable (e.g., `ORO_DB_HOST=` or `ORO_DB_HOST=NULL`). Instead, simply do not define the variable at all.
+</Warning>
+
+## Configure environment type-based application
+
+To use different default configurations based on the application environment, set the `ORO_DEPLOYMENT_TYPE` variable:
+
+```yaml
+---
+orocloud_options:
+  application:
+    env_vars:
+      'ORO_DEPLOYMENT_TYPE': 'local'
+```
+
+This sets the `deployment_type` parameter in `parameters.yml`:
+
+```yaml
+deployment_type: local
+```
+
+<Note>
+For more details on environment type-based application configuration, see the backend developer guide on environment variables.
+</Note>

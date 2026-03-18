@@ -1,0 +1,65 @@
+---
+title: "Simple Search"
+description: "Search across all text fields in all entities using the Oro simple search REST API."
+---
+
+The simple search API allows you to search by all text fields across all entities in a single request.
+
+## Endpoint
+
+```
+GET http://domain.com/api/rest/latest/search
+```
+
+The API only accepts GET requests.
+
+## Query parameters
+
+<ParamField query="search" type="string" required>
+  The search string to match against all text fields.
+</ParamField>
+
+<ParamField query="offset" type="integer">
+  The integer offset for paginating results.
+</ParamField>
+
+<ParamField query="max_results" type="integer">
+  The maximum number of records to return in the response.
+</ParamField>
+
+**Example request**
+
+```bash
+curl -X GET \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Bearer <token>" \
+  "http://domain.com/api/rest/latest/search?max_results=100&offset=0&search=search_string"
+```
+
+## Response
+
+The response returns an object with the following fields:
+
+<ResponseField name="records_count" type="integer">
+  The total number of results, without taking `offset` and `max_results` into account.
+</ResponseField>
+
+<ResponseField name="count" type="integer">
+  The number of records returned in the current request.
+</ResponseField>
+
+<ResponseField name="data" type="array">
+  Array of matching records.
+
+  <Expandable title="data item fields">
+    <ResponseField name="entity_name" type="string">
+      The class name of the entity.
+    </ResponseField>
+    <ResponseField name="record_id" type="integer">
+      The ID of the record from this entity.
+    </ResponseField>
+    <ResponseField name="record_string" type="string">
+      The title of the record.
+    </ResponseField>
+  </Expandable>
+</ResponseField>

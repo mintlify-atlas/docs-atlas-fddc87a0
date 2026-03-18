@@ -1,0 +1,38 @@
+---
+title: "Authentication"
+description: "How to authenticate requests to the Oro REST API using OAuth 2.0."
+---
+
+A RESTful API should be stateless. This means that request authentication should not depend on cookies or sessions. Instead, each request must come with authentication credentials.
+
+OroPlatform provides OAuth 2.0 as its authentication mechanism.
+
+## OAuth 2.0
+
+[OAuth 2.0](https://oauth.net/2/) is the industry-standard protocol for authorization. It supports multiple grant types suited to different application architectures.
+
+Oro implements OAuth 2.0 via the OroOAuth2ServerBundle, which supports the following grant types:
+
+<CardGroup cols={3}>
+  <Card title="Authorization Code" icon="key" href="/api/authentication/oauth-authorization-code">
+    For web and mobile apps where a user authenticates and grants access. Supports PKCE extension.
+  </Card>
+  <Card title="Client Credentials" icon="server" href="/api/authentication/oauth-client-credentials">
+    For machine-to-machine integrations where no user interaction is needed.
+  </Card>
+  <Card title="Password" icon="user" href="/api/authentication/oauth-password">
+    For trusted applications that can securely handle user credentials directly.
+  </Card>
+</CardGroup>
+
+<Note>
+  To use OAuth authentication, private and public keys must be generated and placed on the server. Contact your administrator if you see the error: *The encryption key does not exist.*
+</Note>
+
+<Note>
+  If the customer portal package is installed, OAuth authorization for customer users to the storefront API resources is enabled automatically.
+</Note>
+
+## General OAuth guide
+
+For an overview of grant types and how to manage OAuth applications in the Oro back-office, see [OAuth Authentication](/api/authentication/oauth).

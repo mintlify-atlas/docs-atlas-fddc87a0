@@ -1,0 +1,131 @@
+---
+title: Storefront Design Style Guide
+description: Instructions on creating and customizing OroCommerce storefront themes using Figma, including the Golden Carbon and Refreshing Teal themes.
+---
+
+OroCommerce 6.1 LTS introduced the **Golden Carbon** and **Refreshing Teal** storefront themes with a modern, fresh look. These themes include a fully editable homepage with configurable content templates and widgets, an improved and retina-optimized slider, product segment widgets, and more. The new themes are designed to improve accessibility and internationalization while ensuring optimal performance.
+
+This style guide assists you in customizing the Golden Carbon theme interface to align with your corporate identity.
+
+## Download Figma design files
+
+To help you create a custom storefront theme design, two Figma files are available:
+
+- **[Style Guide](https://static.oroinc.com/doc/Storefront_Style_Guide-6.1-Public_Files-November_2025.fig)** — contains styles with instructions on how to use them (colors, shadows, and typography), plus ready-to-go UI components from simple atoms (icons, buttons) to compound ones (product cards), built with auto layouts and the atomic approach.
+- **[Design Mockups](https://static.oroinc.com/doc/Design_Mockups_6.1-November_2025.fig)** — encompasses all primary screens and page components, allowing for customizable design alterations.
+
+Accessing these files requires a [Figma account](https://www.figma.com/signup) with a Professional, Organization, or Enterprise plan to use the library file connection feature.
+
+<Note>
+These Figma files use the [Golden Carbon theme](https://github.com/oroinc/storefront-themes/), which is the recommended and most actively maintained theme for OroCommerce version 6.1.
+
+The *Refreshing Teal* theme is still available in 6.1 and is the default pre-installed theme. For Refreshing Teal designs, refer to the 6.0 Figma files: [Style Guide 6.0](https://static.oroinc.com/doc/storefront-style-guide-6.0.fig) and [Design Mockups 6.0](https://static.oroinc.com/doc/design-mockups-6.0.fig).
+</Note>
+
+## Customize the library
+
+<Steps>
+  <Step title="Import the Figma files">
+    Download the [Style Guide](https://static.oroinc.com/doc/Storefront_Style_Guide-6.1-Public_Files-November_2025.fig) and [Design Mockups](https://static.oroinc.com/doc/Design_Mockups_6.1-November_2025.fig) files and import them into your Figma project.
+
+    <Note>Using a separate library file is only available if your Figma team is on a Professional, Organization, or Enterprise plan.</Note>
+  </Step>
+  <Step title="Publish the library">
+    In the newly imported library file (Storefront Style Guide 6.1), open the Assets tab in the left panel and click the book icon. Find your newly imported library file name and click **Publish**, then click **Publish** again in the styles window.
+  </Step>
+  <Step title="Resolve missing libraries">
+    Once your library file is published, check that it does not contain styles or elements from any missing libraries. Open the Assets tab and click the book icon. Under *Libraries available in this file*, if it says *Includes 1 missing library*, click the chevron to select your newly imported library file and click **Swap Library** with *Swap default styles in instances* checked.
+  </Step>
+  <Step title="Connect the library to Design Mockups">
+    Open your newly imported work file (Design Mockups 6.1). In the Assets tab, click the book icon. Under *Libraries available in this file*, find the missing library entry, select your newly imported library file name, and click **Swap Library**. This may take some time.
+  </Step>
+  <Step title="Verify and customize">
+    While in the work file, open the Assets tab and click the book icon. Confirm your library is marked as **Added** and that the file does not use elements or styles from any other libraries. You can now customize the library styles and components.
+
+    For the development spec of a component, use the Dev Mode.
+  </Step>
+</Steps>
+
+## Apply changes
+
+After finishing customizations in the style guide, apply changes to your work Figma file:
+
+<Steps>
+  <Step title="Publish changes from the library">
+    Open the Assets tab in the library file and click the book icon. Find the current file (Storefront Style Guide 6.1), click **Publish changes**, then **Publish**.
+  </Step>
+  <Step title="Update the work file">
+    Open your work Figma file. If the library is toggled on, click **Review unpublished changes** (the book icon in the top right corner of the Figma toolbar), then click **Update all**.
+  </Step>
+</Steps>
+
+For more in-depth customization such as changing element positions or page layouts, navigate through each page individually in your work file and make the changes there.
+
+## Recommended Figma plugins
+
+<AccordionGroup>
+  <Accordion title="Accessibility">
+    - **A11y - Color Contrast Checker** — checks the color contrast ratio of all visible text in a frame and provides feedback on WCAG AA/AAA compliance. Includes color sliders for real-time contrast adjustment.
+  </Accordion>
+  <Accordion title="Style management">
+    - **Batch Styler** — batch change color styles (hue, saturation, lightness, alpha, hex), typography styles (font family, weight, line height, letter spacing), and batch delete or rename styles.
+    - **Design System Organizer** — bulk swap instances and styles between masters with the same name. Copy styles between files. Manage pathnames using a folder-like interface.
+    - **Style Organizer** — merge and link all color and text styles in the page. Provides overall usage assessment, groups elements with the same appearance, and makes automatic fixes.
+  </Accordion>
+  <Accordion title="Component and layer tools">
+    - **Instance Finder** — find all instances of a component used in your file.
+    - **Select Layers** — select layers by name, type, or any property (hidden, parent, similar, etc.).
+    - **Max Line Length** — counts the maximum number of characters across all lines in a text box.
+  </Accordion>
+  <Accordion title="Content and icons">
+    - **Iconify** — import icons from Material Design Icons, FontAwesome, Jam Icons, EmojiOne, Twitter Emoji, and more (over 100 icon sets with 100,000+ icons) as vector shapes.
+    - **Content Reel** — browse or search content to find published collections of text strings, images, and icons.
+  </Accordion>
+</AccordionGroup>
+
+## Atomic design approach
+
+The structure of OroCommerce UI is based on the Atomic Design approach, where all functional elements consist of atoms, molecules, organisms, templates, and pages.
+
+<AccordionGroup>
+  <Accordion title="Atoms">
+    Atoms are fundamental building blocks of a user interface — basic HTML elements like buttons, inputs, and headers that cannot be separated without losing their functionality. Each atom has its own unique properties such as background color, form, title color, size, and font.
+
+    Atoms provide a foundation for all basic styles and serve as reference material while designing and implementing a user interface.
+  </Accordion>
+  <Accordion title="Molecules">
+    Grouping atoms together forms molecules — functional elements within an interface. For example, an input combined with two buttons becomes a form for editing the title of a shopping list. The input allows entering a name, while the buttons provide options to accept or reject the form.
+
+    Using molecules ensures the interface remains consistent and intuitive.
+  </Accordion>
+  <Accordion title="Organisms">
+    Organisms are relatively complex components consisting of groups of molecules, atoms, or even other organisms that form distinct parts of the interface.
+
+    For example, the OroCommerce Storefront header comprises:
+    - Login links and contact information (atoms)
+    - Logo (atom)
+    - Search field (a molecule with an input field atom and a search icon)
+    - Navigation menu (a molecule made up of menu item atoms)
+
+    An organism is a self-contained, isolated interface element that can function independently.
+  </Accordion>
+  <Accordion title="Templates">
+    Templates are objects that define the layout of a page and provide a basic structure for the content. They show how components interact with each other and how the page should behave. Templates deal with the structure and logic of the page, covering all necessary UX cases where the actual content is not important.
+  </Accordion>
+  <Accordion title="Pages">
+    Pages are templates that demonstrate how a user interface with actual content should appear. They represent the final stage of atomic design and showcase the version of the interface available to end-users — where all individual components come together to form an attractive and functional UI.
+  </Accordion>
+</AccordionGroup>
+
+## Responsive approach
+
+OroCommerce uses responsive web design to ensure pages display correctly on various devices and screen sizes. Content, design, and performance must be consistent across all devices.
+
+Breakpoints refer to points at which the interface adjusts based on display resolution. To successfully implement a theme design, provide interface designs for these horizontal resolutions:
+
+| Resolution | Device |
+|---|---|
+| 360px | Mobile device |
+| 768px | Tablet |
+| 1280px | Small desktop (optional) |
+| 1920px | Large desktop |

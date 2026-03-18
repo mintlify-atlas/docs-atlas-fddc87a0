@@ -1,0 +1,164 @@
+---
+title: Back-Office Customization
+description: Practical guides on developing and customizing the OroCommerce back-office design, including themes, SCSS stylesheets, Twig templates, and placeholders.
+---
+
+The **Oro application back-office** is a single-page application (SPA) with a mix of server-rendered content using the Twig templating engine and client-rendered content with Underscore.js. You can customize it with themes, override SCSS styles, Twig and Underscore.js templates, and extend parts of a page with placeholders.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Templates (Twig)" icon="template">
+    Override and customize Twig templates for the back-office layout. Learn how to use Twig Inspector to navigate directly from browser to template.
+  </Card>
+  <Card title="Placeholders" icon="layout-grid">
+    Combine ordered sets of templates or actions and output them in different parts of Twig templates without modifying the originals.
+  </Card>
+  <Card title="Stylesheets (SCSS)" icon="file-code">
+    Create and embed custom SCSS stylesheets, configure entry points, and use webpack for efficient asset building.
+  </Card>
+  <Card title="Back-Office Themes" icon="paintbrush">
+    Define application-specific themes or create reusable themes. Override existing themes from third-party bundles.
+  </Card>
+</CardGroup>
+
+## Themes overview
+
+A theme is a set of CSS and/or SCSS files that customize the look and feel of OroPlatform. Each theme has the following properties:
+
+| Property | Required | Description |
+|---|---|---|
+| `name` | yes | A unique name. |
+| `label` | no | A string displayed in the theme management UI. |
+| `styles` | yes | The list of CSS and SCSS files that define the theme. |
+| `icon` | no | The theme's favicon. |
+| `logo` | no | A logo shown in the theme management UI. |
+| `screenshot` | no | A screenshot of the theme shown in the management UI. |
+| `rtl_support` | no | Defines whether the theme supports RTL and whether additional `*.rtl.css` files must be built. |
+
+You can create themes in two ways:
+
+- **Application-specific themes** — defined in your application's `config/config.yml` using the `oro_theme` option.
+- **Reusable themes** — specified in a `settings.yml` file in `Resources/public/themes/<theme-name>` of a bundle, then enabled in application configuration.
+
+### Application-specific theme example
+
+```yaml
+# config/config.yml
+oro_theme:
+    themes:
+        mytheme:
+            styles:
+                - mytheme/css/main.css
+                - mytheme/css/ie.css
+            label: My Theme
+            icon: mytheme/images/favicon.ico
+            logo: mytheme/images/logo.png
+            screenshot: /mytheme/images/screenshot.png
+    active_theme: mytheme
+```
+
+### Reusable theme example
+
+```yaml
+# src/Acme/Bundle/DemoBundle/Resources/public/themes/acme-theme/settings.yml
+styles:
+    - bundles/acmedemo/themes/acme-theme/css/main.css
+    - bundles/acmedemo/themes/acme-theme/css/ie.css
+label: Acme Demo Theme
+icon: bundles/acmedemo/themes/acme-theme/images/favicon.ico
+logo: bundles/acmedemo/themes/acme-theme/images/logo.png
+screenshot: bundles/acmedemo/themes/acme-theme/images/screenshot.png
+```
+
+To use a reusable theme in any application:
+
+```yaml
+# config/config.yml
+oro_theme:
+    active_theme: acme-theme
+```
+
+<Tip>
+Run `oro:theme:list` to get a list of all available themes with their properties.
+</Tip>
+
+## Templates (Twig)
+
+OroPlatform-based applications use the Twig templating engine to render content. To find the Twig template and block responsible for rendering a specific page element, use [Twig Inspector](https://github.com/oroinc/twig-inspector/blob/master/Bundle/Resources/doc/usage.md). It lets you navigate instantly from the browser to a template, which opens automatically in PhpStorm.
+
+To override a platform template, add a template to the same path under `templates/bundles`. For example, to override `Grid/widget/widget.html.twig` from the DataGridBundle:
+
+```
+templates/bundles/OroDataGridBundle/Grid/widget/widget.html.twig
+```
+
+## Placeholders
+
+Placeholders let you combine ordered sets of blocks (templates or actions) and output them in different places of Twig templates without modifying the originals.
+
+Declare placeholders in `Resource/oro/placeholders.yml`:
+
+```yaml
+placeholders:
+    items:
+        my_item:
+            template: '@AcmeDemo/my_template.html.twig'
+    placeholders:
+        head_additional:
+            items:
+                my_item:
+                    order: 100
+```
+
+Render a placeholder in a Twig template:
+
+```twig
+{% placeholder head_additional %}
+```
+
+You can override placeholder configuration at the application level in `config/config.yml`:
+
+```yaml
+oro_ui:
+    placeholders:
+        head_additional:
+            items:
+                my_item:
+                    remove: true
+```
+
+## Stylesheets (SCSS)
+
+SCSS files are stored in the `Resources/public/css/` folder of a bundle and registered in `Resources/config/oro/assets.yml`:
+
+```yaml
+# src/Acme/Bundle/DemoBundle/Resources/config/oro/assets.yml
+css:
+    inputs:
+        - 'bundles/acmedemo/css/colors.scss'
+        - 'bundles/acmedemo/css/top-menu.scss'
+        - 'bundles/acmedemo/css/popups.scss'
+        - 'bundles/acmedemo/css/product-view-page.scss'
+```
+
+To apply changes, run:
+
+```bash
+php bin/console oro:assets:install --symlink
+```
+
+You can also define a separate output file:
+
+```yaml
+acme_styles: # entry point name
+    inputs:
+        - 'bundles/acmedemo/css/colors.scss'
+    output: 'css/acme.css' # output path relative to public/
+```
+
+To speed up asset builds during development, specify a theme name and use watch mode:
+
+```bash
+php bin/console oro:assets:build admin.oro --watch
+```

@@ -1,0 +1,222 @@
+---
+title: "Code style"
+description: "Code style conventions used in all Oro projects, covering PHP, JavaScript, CSS/SCSS, and .NET."
+---
+
+Code style is a set of conventions about how to write code. It is introduced for easier understanding of the large codebase by the wide-spread Oro community.
+
+## PHP code style
+
+### Standard
+
+PSR-2 is used as the base coding standard for PHP code in Oro.
+
+### Default line break separator
+
+The default line break separator is LF (`\n`) — Unix and OS X style. Configure your IDE to always use the [appropriate line break separator](https://www.jetbrains.com/help/phpstorm/2016.3/configuring-line-separators.html).
+
+### DocBlock
+
+Use the [PHPDoc](https://en.wikipedia.org/wiki/PHPDoc) approach to commenting your code.
+
+**Class DocBlock**: It is required to add or update a DocBlock for every class you modify or produce. Include any information that helps clarify non-obvious behavior or conditions.
+
+**Method DocBlock**: It is required to add or update a DocBlock for any method you modify or produce if the method name does not fully reflect its purpose and responsibility, or the parameter or return types cannot be defined in the PHP code. Include:
+
+- Any information that helps clarify non-obvious behavior or conditions. Avoid descriptions that just duplicate the method name.
+- The list of parameters (`@param` notation), their types and descriptions.
+- If the method returns a value, the type and description (`@return` annotation).
+
+**Property DocBlock**: It is required to add or update a DocBlock for every property where the data type cannot be specified in the PHP code, or if the purpose, conditions of use, or possible values are not clear.
+
+### DocBlock sample
+
+```php
+namespace Oro\Bundle\DataGridBundle\Datasource;
+
+use Doctrine\Common\Inflector\Inflector;
+use Symfony\Component\PropertyAccess\PropertyAccess;
+
+class ResultRecord implements ResultRecordInterface
+{
+    /**
+     * List of DTOs to hold original, non-validated user input.
+     *
+     * @var ValueContainer[]
+     */
+    private array $valueContainers = [];
+
+    private string $value = "";
+
+    public function __construct(array $containers)
+    {
+        // ...
+    }
+
+    /**
+     * Get property value by name. The value will be sanitized and properly escaped.
+     */
+    public function getValue(string $name): string
+    {
+        // ...
+        return $value;
+    }
+
+    /**
+     * @return object|string
+     */
+    public function getRawValue()
+    {
+        // ...
+        return $value;
+    }
+}
+```
+
+### Marking deprecations
+
+`@deprecated` annotations can be used in maintenance branches to mark elements that will be removed in an upcoming LTS version.
+
+<Warning>
+  Deprecation notices are allowed **only** if the referenced changes have already been merged to the master branch, or will be merged within the same task. A comment specifying the LTS version in which the deprecated code will be removed is **required**.
+</Warning>
+
+```php
+class ResultRecord
+{
+    /**
+     * @deprecated Will be removed in version 4.2, use getSanitizedValues() instead.
+     */
+    public function getValueContainers(): array
+    {
+        //....
+    }
+}
+
+/**
+ * @deprecated Will be removed in version 4.2. The result records are no longer stored or processed
+ *     by the application. You may create your own handler to capture the record submission requests.
+ */
+class ResultRecord
+{
+    //....
+}
+```
+
+### TODO usage
+
+`@todo`, `//TODO`, or any similar annotations bearing the same meaning are **not allowed**. You may explain the rationale behind the current solution and possible alternatives in a comment. Create an issue in the appropriate issue tracker instead.
+
+### Do not import classes from the root namespace
+
+Classes and functions from the root namespace should not be imported.
+
+```php
+// incorrect
+use DateTime;
+use date;
+$date = new DateTime();
+$day = date('l');
+
+// correct
+$date = new \DateTime();
+$day = \date('l');
+```
+
+### PHP code style continuous control
+
+PHP code style is controlled by the [PHP CodeSniffer](https://github.com/squizlabs/PHP_CodeSniffer) tool according to the rules defined in the [phpcs.xml](https://github.com/oroinc/platform/tree/6.1/build/Oro/phpcs.xml) file.
+
+<Note>
+  Configure code style inspections in your IDE or run them manually before merging changes to the master branch to prevent build failures. PHPStorm documentation covers how to [enable PHP CodeSniffer inspection](https://www.jetbrains.com/help/phpstorm/2016.3/using-php-code-sniffer-tool.html) with a custom set of rules.
+</Note>
+
+### PHP mess detector
+
+PHP code quality is also checked by [PHP Mess Detector (PHPMD)](http://phpmd.org/) for potential problems according to the rules defined in [phpmd.xml](https://github.com/oroinc/platform/tree/6.1/build/phpmd.xml). It detects possible bugs, suboptimal code, unused parameters, and helps follow [SOLID](https://en.wikipedia.org/wiki/SOLID_%28object-oriented_design%29) principles.
+
+**Allowed `@SuppressWarnings` usage:**
+
+- `@SuppressWarnings(PHPMD)` in code automatically generated by a third-party tool or library.
+- `@SuppressWarnings(PHPMD.ExcessiveMethodLength)` for `dataProvider` in PHPUnit tests in install schema or data migrations.
+- `@SuppressWarnings(PHPMD.TooManyMethods)` for PHPUnit test case classes, entity classes, in install schema or data migrations.
+- `@SuppressWarnings(PHPMD.CouplingBetweenObjects)` in install schema or data migrations.
+- `@SuppressWarnings(PHPMD.CyclomaticComplexity)` for methods consisting of a single multi-way decision statement, when the explanation is provided in a nearby comment.
+
+### php-cs-fixer
+
+[PHP-CS-Fixer](https://github.com/FriendsOfPHP/PHP-CS-Fixer) can be used to fix most code style issues automatically and reduce time spent on manual corrections.
+
+## JavaScript code style
+
+### Standard
+
+The [Google JavaScript Style Guide](https://google.github.io/styleguide/javascriptguide.xml) is the code standard for JavaScript in Oro projects.
+
+### JavaScript code style continuous control
+
+JavaScript code style is controlled by [ESLint](https://eslint.org/) according to the rules defined in [.eslintrc.yml](https://github.com/oroinc/platform-application/tree/6.1/.eslintrc.yml).
+
+<Note>
+  To enable the JavaScript code style checker in PHPStorm, navigate to **Languages & Frameworks > JavaScript > Code Quality Tools > ESLint** and select the configuration from `.eslintrc.yml`.
+</Note>
+
+To run ESLint manually from the command line:
+
+<Steps>
+  <Step title="Install required JS modules">
+    Run this in the application directory:
+
+    ```bash
+    npm install
+    ```
+  </Step>
+  <Step title="Run ESLint">
+    Check JS files for code style issues:
+
+    ```bash
+    npm run eslint file.js [file.js] [dir] -- [options]
+    ```
+  </Step>
+</Steps>
+
+## .NET code style
+
+.NET code must follow the Microsoft Managed Recommended Rules. This code style is controlled in continuous integration with [StyleCop](https://github.com/StyleCop/StyleCop).
+
+## HTML code style
+
+There are no defined code styles for HTML.
+
+## CSS (SCSS) code style
+
+SCSS code style is controlled by [Stylelint](https://stylelint.io/) according to the rules defined in [.stylelintrc.yml](https://github.com/oroinc/platform-application/tree/6.1/.stylelintrc.yml).
+
+<Note>
+  To enable the CSS/SCSS code style checker in PHPStorm, navigate to **Languages & Frameworks > Style Sheets > Stylelint**, enable it, and select the `.stylelintrc.yml` and `.stylelintignore` configuration files from the root repository.
+</Note>
+
+To run Stylelint manually from the command line:
+
+<Steps>
+  <Step title="Install required JS modules">
+    ```bash
+    npm install
+    ```
+  </Step>
+  <Step title="Run Stylelint">
+    Check SCSS files for code style:
+
+    ```bash
+    npm run stylelint "**/*.scss" -- [options]
+    ```
+  </Step>
+</Steps>
+
+## See also
+
+- [Version control](/community/contribute/code-version-control)
+- [Contribute to translations](/community/contribute/code-ui-translations)
+- [Contribute to documentation](/community/contribute/documentation)
+- [Report an issue](/community/report-issues/code)
+- [Report a security issue](/community/report-issues/security)

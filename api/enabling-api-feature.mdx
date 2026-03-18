@@ -1,0 +1,31 @@
+---
+title: "Enabling an API Feature"
+description: "How to enable the Web API feature for back-office and storefront in Oro system configuration."
+---
+
+By default, the API feature is disabled in Oro applications.
+
+You can enable it in **System Configuration > Application Settings > Web API**.
+
+<Note>
+  The API feature is disabled by default for both the back-office and the storefront. Each can be enabled independently at different configuration scopes.
+</Note>
+
+## Back-office API
+
+You can enable the back-office API at the following configuration levels:
+
+- **Global level** — System Configuration > Application Settings
+- **Organization level** — User Management > Organizations > Organization Configuration > Application Settings
+
+## Storefront API
+
+You can enable the storefront API at the following configuration levels:
+
+- **Global level** — System Configuration > Application Settings
+- **Organization level** — User Management > Organizations > Organization Configuration > Application Settings
+- **Website level** — Websites > Website Configuration > Application Settings
+
+<Tip>
+  After enabling the API, verify it is working by accessing the API sandbox at `http://<hostname>/api/doc`.
+</Tip>

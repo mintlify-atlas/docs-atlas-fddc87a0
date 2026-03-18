@@ -1,0 +1,165 @@
+---
+title: "System Configuration"
+description: "Define and manage configuration settings in different scopes using OroConfigBundle."
+---
+
+With OroConfigBundle, you can define configuration settings in different scopes. These settings can be organized and visualized in different configuration trees, and accessed from PHP code, Twig templates, and workflows.
+
+## Manage Configuration Settings
+
+To define your own configuration settings in a bundle, use `SettingsBuilder` in the `Configuration` class:
+
+```php
+// src/Acme/Bundle/DemoBundle/DependencyInjection/Configuration.php
+namespace Acme\Bundle\DemoBundle\DependencyInjection;
+
+use Oro\Bundle\ConfigBundle\DependencyInjection\SettingsBuilder;
+use Symfony\Component\Config\Definition\Builder\TreeBuilder;
+use Symfony\Component\Config\Definition\ConfigurationInterface;
+
+class Configuration implements ConfigurationInterface
+{
+    public function getConfigTreeBuilder(): TreeBuilder
+    {
+        $treeBuilder = new TreeBuilder('acme_demo');
+
+        SettingsBuilder::append($treeBuilder->getRootNode(), [
+            'foo' => [
+                'value' => true,
+                'type' => 'boolean',
+            ],
+            'bar' => [
+                'value' => 10,
+            ],
+        ]);
+
+        return $treeBuilder;
+    }
+}
+```
+
+Each option can have a default value and a type: `scalar` (default), `boolean`, or `array`.
+
+## Access Configuration Values
+
+<Tabs>
+  <Tab title="In Controllers">
+    Use the `oro_config.manager` service:
+
+    ```php
+    use Oro\Bundle\ConfigBundle\Config\ConfigManager;
+
+    class DemoController extends AbstractController
+    {
+        public function demoAction(ConfigManager $configManager)
+        {
+            $foo = $configManager->get('acme_demo.foo');
+        }
+    }
+    ```
+  </Tab>
+  <Tab title="In Twig Templates">
+    Use the `oro_config_value()` helper:
+
+    ```twig
+    {% set setting = oro_config_value('acme_demo.foo') %}
+    ```
+  </Tab>
+  <Tab title="In Workflows">
+    Use the `is_system_config_equal` condition:
+
+    ```yaml
+    '@is_system_config_equal': ['some_config_path', 'needed value']
+    ```
+  </Tab>
+</Tabs>
+
+## Update Config via Console
+
+Change a configuration value in the global scope using the console command:
+
+```bash
+php bin/console oro:config:update oro_ui.application_url 'http://admin.example.com'
+php bin/console oro:config:update oro_website.url 'http://store.example.com'
+php bin/console oro:config:update oro_website.secure_url 'https://store.example.com'
+```
+
+## Create Configuration Forms
+
+Enable users to modify configuration settings through the `system_configuration.yml` file:
+
+```yaml
+# Acme/Bundle/DemoBundle/Resources/config/oro/system_configuration.yml
+system_configuration:
+    fields:
+        foo:
+            type: checkbox
+            options:
+                label: "A label"
+            priority: 10
+        bar:
+            type: text
+            priority: 20
+            tooltip: "A tooltip"
+```
+
+### Field Properties
+
+| Property | Description |
+|----------|-------------|
+| `type` | Form type (required) |
+| `options` | Additional options passed to the form type |
+| `tooltip` | Tooltip text with additional information |
+| `acl_resource` | ACL resource required to change this option |
+| `priority` | Display order |
+| `data_type` | Data type for API fields (`string`, `boolean`, `integer`) |
+| `ui_only` | If true, field is not stored in configuration |
+
+### Configuration Tree
+
+Organize fields into a tree structure:
+
+```yaml
+system_configuration:
+    tree:
+        tree_name:
+            group1:
+                priority: 20
+                children:
+                    some_group2:
+                        children:
+                            some_group3:
+                                - some_field
+                                - some_another_field
+```
+
+### API Tree
+
+Expose configuration values through the REST API:
+
+```yaml
+system_configuration:
+    api_tree:
+        look-and-feel:
+            oro_entity_pagination.enabled: ~
+        sync:
+            contacts:
+                acme_sync.contacts_enabled: ~
+                acme_sync.contacts_sync_direction: ~
+```
+
+## Add a New Configuration Scope
+
+To add a new configuration scope, create a scope manager extending `AbstractScopeManager` and register it with the `oro_config.scope` tag:
+
+```yaml
+services:
+    acme_demo.scope.test:
+        class: Acme\Bundle\DemoBundle\Config\TestScopeManager
+        public: false
+        parent: oro_config.scope_manager.abstract
+        tags:
+            - { name: oro_config.scope, scope: test, priority: 50 }
+```
+
+After registration, the scope `test` will be used when retrieving a config value and can be accessed with the `oro_config.test` config provider.

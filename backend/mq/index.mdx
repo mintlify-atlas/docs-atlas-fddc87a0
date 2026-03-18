@@ -1,0 +1,136 @@
+---
+title: "Message Queue"
+description: "Implement asynchronous task processing with message queues using DBAL and RabbitMQ transports."
+---
+
+Message queues provide an asynchronous communications protocol where the sender and receiver do not need to interact with the queue at the same time. Messages placed onto the queue are stored until the recipient retrieves them.
+
+## When to Use Message Queues
+
+Use a message queue when:
+
+- A process can be executed asynchronously
+- A process does not directly affect user experience
+- Processes need to run in parallel for faster performance
+- You need a guarantee of processing
+- You need scalability
+
+## Transport Options
+
+Oro applications support two transport options:
+
+<CardGroup cols={2}>
+  <Card title="DBAL Transport" icon="database" href="/backend/mq">
+    Built-in transport using the application database. Available in all Oro applications out of the box.
+  </Card>
+  <Card title="RabbitMQ (AMQP)" icon="rabbit" href="/backend/mq">
+    High-performance transport using RabbitMQ. Available in Enterprise Edition applications.
+  </Card>
+</CardGroup>
+
+## DBAL Transport
+
+The DBAL broker uses application database tables for message storage. It is part of `OroMessageQueueBundle` and is available in all Oro applications.
+
+### Configuration
+
+```yaml
+oro_message_queue:
+  transport:
+    default: 'dbal'
+    dbal:
+      connection: default                  # doctrine dbal connection name
+      table: oro_message_queue             # table name where messages will be stored
+      pid_file_dir: /tmp/oro-message-queue # RedeliverOrphanMessagesExtension pid file location
+      consumer_process_pattern: ':consume' # pattern for identifying consumer processes
+      polling_interval: 1000               # polling interval in milliseconds
+```
+
+### Limitations
+
+<Warning>
+  RDBMS is not designed to work as a message queue. The DBAL transport has these limitations:
+
+  - Uses a polling model (not event-driven). Default is 1 query per second per consumer.
+  - If a consumer crashes before acknowledging a message, the message remains locked in the DB. `RedeliverOrphanMessagesExtension` handles this by periodically finding and redelivering orphaned messages.
+</Warning>
+
+## AMQP Transport (RabbitMQ)
+
+RabbitMQ is available in Enterprise Editions of Oro applications. It provides better performance and supports advanced messaging features:
+
+- Multiple queues
+- Separate consumer pools for different queues
+- Message routing based on topic or headers
+
+### Configuration
+
+The application reads connection settings from the `ORO_MQ_DSN` environment variable:
+
+```bash
+ORO_MQ_DSN=amqp://guest:guest@localhost:5672
+```
+
+Default configuration in `config/config.yml`:
+
+```yaml
+oro_message_queue:
+    client: ~
+parameters:
+    message_queue_transport_dsn: '%env(ORO_MQ_DSN)%'
+    env(ORO_MQ_DSN): 'dbal:'
+```
+
+## Using the Message Queue
+
+### Sending Messages
+
+```php
+use Oro\Component\MessageQueue\Client\MessageProducerInterface;
+
+class MyService
+{
+    public function __construct(
+        private MessageProducerInterface $producer
+    ) {}
+
+    public function doSomethingAsync(): void
+    {
+        $this->producer->send(
+            'acme.some_topic',
+            ['param1' => 'value1']
+        );
+    }
+}
+```
+
+### Processing Messages
+
+Create a message processor:
+
+```php
+use Oro\Component\MessageQueue\Consumption\MessageProcessorInterface;
+use Oro\Component\MessageQueue\Transport\MessageInterface;
+use Oro\Component\MessageQueue\Transport\SessionInterface;
+
+class MyMessageProcessor implements MessageProcessorInterface
+{
+    public function process(MessageInterface $message, SessionInterface $session): string
+    {
+        $body = $message->getBody();
+        // process the message
+
+        return self::ACK;
+    }
+}
+```
+
+### Running Consumers
+
+```bash
+php bin/console oro:message-queue:consume --env=prod
+```
+
+<Info>
+  It is recommended to run multiple consumer processes using Supervisord for reliability and performance. See the [Installation guide](/backend/setup/installation) for Supervisord configuration.
+</Info>

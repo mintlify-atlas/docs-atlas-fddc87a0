@@ -1,0 +1,120 @@
+---
+title: Monitoring
+description: OroCloud monitoring tools, the metrics tracked by the OroCloud support team, and the incident response process including alerting and planned maintenance.
+---
+
+Maintaining service availability and monitoring resource metrics are vital for any service operation. With monitoring processes, OroCloud ensures service continuity, efficient troubleshooting, and proactive resource management.
+
+## Monitoring tools
+
+### Oro monitoring
+
+Oro uses industry-standard and in-house developed tools for monitoring OroCloud. All these tools are maintained by Oro, enabling a comprehensive monitoring system that controls all vital aspects of infrastructure and application.
+
+The Oro support team uses an efficient alert management system, a well-defined escalation procedure, and an effective incident response plan to manage incidents detected by the monitoring system.
+
+<Note>
+Oro does not provide access to its internal monitoring system or subscribe anyone to the internal alerts.
+</Note>
+
+### Google Cloud's Operations Suite
+
+Oro customers and partners can configure their own additional monitoring metrics using GCP monitoring:
+
+<Tabs>
+  <Tab title="Uptime monitoring">
+    Google Cloud's Operations Suite allows monitoring application availability using uptime checks. An uptime check tries to open the application URL and calculates the response time. Checks can connect from multiple locations in North America, South America, Europe, and the Asia-Pacific region.
+
+    Customers can check if the main page of the application opens, as well as any other page, including authenticated pages (using a dedicated application user).
+
+    Results are available via the GCP web GUI. See the [GCP documentation](https://cloud.google.com/monitoring/uptime-checks?hl=en_US) for more information.
+
+    <Note>
+    Keep the number of uptime checks reasonable to avoid adding unnecessary workload from monitoring.
+    </Note>
+  </Tab>
+  <Tab title="OS metrics monitoring">
+    Google Cloud's Operations Suite provides the ability to monitor generic OS metrics such as CPU load, disk load, and load balancer statistics. Its Metrics Explorer allows collecting, visualizing, and alerting on such metrics.
+
+    The Oro support team monitors all key OS metrics and responds to alerts from threshold violations.
+
+    See the [GCP Metrics Explorer documentation](https://cloud.google.com/monitoring/charts/metrics-explorer?hl=en_US) for more information.
+  </Tab>
+</Tabs>
+
+### NewRelic and Blackfire
+
+Customers can enable NewRelic and Blackfire monitoring solutions for the OroCloud environment. You must obtain your own license for the tool you intend to use.
+
+Other tools, including proprietary suites, require additional examination before implementation and support.
+
+## Metrics monitored by the OroCloud support team
+
+The following metrics are monitored for every OroCloud environment. The exact set of metrics, alerting rules, and escalation rules depends on the environment type (staging or production) and evolves as OroCloud team improves monitoring.
+
+<AccordionGroup>
+  <Accordion title="OS metrics">
+    - CPU usage and load average
+    - Disk space utilization
+    - Disk IO metrics
+    - RAM utilization
+    - SWAP usage
+    - Network bandwidth utilization and statistics
+    - Process count
+    - Zombie process count
+    - Logged users count
+  </Accordion>
+  <Accordion title="Component server metrics">
+    - **Nginx** — connection count, requests rate, PHP-fpm process count, requests rate
+    - **PostgreSQL** — connections count, indices usage, internal memory allocation, requests rate, slow requests, replication, backup status, locks
+    - **Redis** — collections size, allocated memory, requests rate, cluster status
+    - **RabbitMQ** — queue count and sizes, memory consumption, connections count, cluster state
+    - **Elasticsearch** — Java VM metrics, cluster state, requests rate, backup status
+  </Accordion>
+  <Accordion title="Application metrics">
+    - **Web check** — the main page of the application is opened every couple of minutes (the main availability indicator)
+    - **SSL checks** — verifies SSL certificate status and renewal date
+    - **DNS check** — verifies DNS record correctness
+    - **HTTP status statistics** — monitors `4xx` and `5xx` HTTP response rates
+    - **Application error statistics** — detects abnormalities and faults
+    - **RabbitMQ queues** — checks if all application-specific message queues are present and processing
+    - **Oro consumers** — checks consumer message processing from RabbitMQ
+    - **Application statistics** — orders, users, and SKU counts
+  </Accordion>
+</AccordionGroup>
+
+## OroCloud support team incident response
+
+### Alerting approach
+
+Depending on the metric, an alert is triggered when the metric value reaches a certain threshold. The monitoring system defines two threshold levels:
+
+<Tabs>
+  <Tab title="Warning">
+    A warning threshold violation indicates that the application **may** experience issues if the metric does not recover. These thresholds help prevent potential issues before they become incidents.
+
+    **Example:** Disk usage warning.
+
+    Warnings do not initiate incident response and are processed routinely during business hours.
+  </Tab>
+  <Tab title="Critical">
+    A critical threshold violation indicates that an application incident is imminent or already in progress. Once triggered, these alerts initiate an incident response.
+  </Tab>
+</Tabs>
+
+### Incident management
+
+To handle unexpected service-related issues, the OroCloud team uses an Incident Response Plan that covers:
+
+- **SWAT team members and roles** — Information about the incident resolution team, including contact details and emergency numbers.
+- **Incident triggers** — The conditions that trigger service recovery actions.
+- **Notification flow** — Who and when should be informed of and involved in the incident response.
+- **Escalation process** — How and why an incident may be escalated based on complexity.
+- **Incident closing steps** — Steps and actions required after an incident is resolved.
+- **Post-mortem analysis** — Analysis to identify root causes and prevent similar incidents, which may include product fixes, infrastructure changes, monitoring improvements, and personnel training.
+
+When an incident occurs, affected OroCloud customers receive an email notification. The support team may request cooperative actions from the customer's IT team. Customers are also notified when the service is recovered.
+
+### Planned maintenance windows
+
+Maintenance windows for production OroCloud environments are planned and scheduled in advance. If the maintenance is initiated by the OroCloud service team and involves only infrastructure changes, alerts are muted.

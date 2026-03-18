@@ -1,0 +1,69 @@
+---
+title: "Translation and Localization"
+description: "Translate static and dynamic content and configure localization parameters in Oro applications."
+---
+
+Depending on the language and region of the audience, Oro products support multiple localizations and regional customizations. For example, management can interact with the back office in one language, while website visitors see content customized for their particular language and currency.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Content and UI Translation" icon="language" href="/backend/translations">
+    Translate static UI strings using Symfony Translator, Doctrine extension, or LocalizedFallbackValue entities.
+  </Card>
+  <Card title="Translation Configuration" icon="sliders" href="/backend/translations">
+    Configure the translator in development mode with debug options for UI and JS translations.
+  </Card>
+  <Card title="Data Fixtures" icon="database" href="/backend/translations">
+    Load translatable data using the AbstractTranslatableEntityFixture class.
+  </Card>
+  <Card title="Schema Migrations" icon="arrows-rotate" href="/backend/translations">
+    Handle schema migration requirements for translatable entities.
+  </Card>
+  <Card title="Localization" icon="globe" href="/backend/translations">
+    Configure system localization, locale data files, and date/name/address formatting.
+  </Card>
+  <Card title="Add Translations to Source" icon="plus" href="/backend/translations">
+    Add translation strings to your bundle's source code and translation files.
+  </Card>
+</CardGroup>
+
+## Translation Approaches
+
+<AccordionGroup>
+  <Accordion title="Standard Symfony Translator">
+    Use the standard Symfony Translator for translating UI strings in PHP code and Twig templates.
+
+    Translation files are stored as YAML or XLIFF files in `Resources/translations/` and follow the naming convention `messages.en.yml`, `messages.fr.yml`, etc.
+  </Accordion>
+  <Accordion title="Translatable Doctrine Extension">
+    For entities that need translated field values in the database, use the Translatable Doctrine Extension.
+
+    This approach stores translations directly in the database, making it ideal for content that is managed through the UI.
+  </Accordion>
+  <Accordion title="LocalizedFallbackValue">
+    `LocalizedFallbackValue` from `OroLocaleBundle` is a special entity designed for content that must be available in multiple localizations with fallback support.
+
+    It stores values for specific localizations and falls back to a default value when a localized value is not available.
+  </Accordion>
+</AccordionGroup>
+
+## Localization Configuration
+
+Localization in Oro applications is configured through several YAML files:
+
+| File | Purpose |
+|------|---------|
+| `locale_data.yml` | Currency symbols, phone prefixes, and locale-specific data |
+| `name_format.yml` | Name formatting rules per locale (first/last name order) |
+| `address_format.yml` | Address formatting rules per country |
+
+### System Configuration
+
+Localization settings can be managed through the system configuration UI or programmatically:
+
+```php
+$config = $this->get('oro_config.user');
+$locale = $config->get('oro_locale.locale');
+$timezone = $config->get('oro_locale.timezone');
+```

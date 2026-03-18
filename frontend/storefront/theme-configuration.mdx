@@ -1,0 +1,141 @@
+---
+title: Theme Configuration
+description: Allow theme developers to make a storefront theme configurable by store owners, with sections, options, and preview images defined in theme.yml.
+---
+
+**Theme Configuration** is a feature that allows theme developers to make a storefront theme configurable by store owners. Theme developers can define a list of supported configuration options and available values. Store owners can then apply theme configuration settings at various levels.
+
+## Theme configuration definition
+
+To define theme configuration options, add a `configuration` section to the theme configuration file, for example, `DemoBundle/Resources/views/layouts/first_theme/theme.yml`.
+
+A theme configuration follows these rules:
+
+- Options are organized into **sections**.
+- Section identifiers must be unique within the theme.
+- Each section must have a **label** (required, cannot be empty).
+- Options must have a **type** and **label** (required, cannot be empty).
+
+## Option types
+
+The following option types are available for theme configuration:
+
+| Type | Description |
+|---|---|
+| `checkbox` | A single input field with two static values: checked and unchecked. |
+| `select` | A multi-purpose field to choose one or more defined options from a drop-down list. |
+| `radio` | A single radio button to choose one defined option from a group. |
+| `menu_selector` | A single field to choose one menu name from a list. Menu names are provided dynamically. |
+| `content_block_selector` | A single field to choose one content block from a list. Block names are provided dynamically. Previews depend on content block alias. |
+| `content_widget_selector` | A single field to choose one content widget from a list. Names are provided dynamically. Previews depend on content widget names. |
+| `product_page_template` | A single field to choose one page template from a list (static values: default, tabs, wide). |
+| `quick_access_button_config` | A multi-purpose field to represent QuickAccessButton settings. Previews depend on type field values (menu, web_catalog_node). |
+| `css_background` | A multi field to represent CssBackgroundConfigBuilder settings. |
+| `css_border_radius` | A multi field to represent CssBorderRadiusConfigBuilder settings. |
+| `css_box_shadow` | A multi field to represent CssBoxShadowConfigBuilder settings. |
+| `css_color` | A multi field to represent CssColorConfigBuilder settings. |
+| `css_font_size` | A multi field to represent CssFontSizeConfigBuilder settings. |
+| `css_gap` | A multi field to represent CssGapConfigBuilder settings. |
+| `css_length` | A multi field to represent CssLengthConfigBuilder settings. |
+| `css_line_height` | A multi field to represent CssLineHeightConfigBuilder settings. |
+| `css_min_height` | A multi field to represent CssMinHeightConfigBuilder settings. |
+| `css_outline` | A multi field to represent CssOutlineConfigBuilder settings. |
+| `css_padding` | A multi field to represent CssPaddingConfigBuilder settings. |
+| `integer` | An input field that accepts only integer numbers. |
+| `number` | An input field that accepts numbers, with options for scale and rounding. |
+| `text` | An input field for basic text. |
+
+## Option parameters
+
+Each option supports the following parameters:
+
+| Option | Description | Required |
+|---|---|---|
+| `label` | Displayed in the admin panel for the option in the theme configuration UI. | yes |
+| `type` | The type of the option in the theme configuration UI. | yes |
+| `default` | The value displayed by default. | no |
+| `values` | Available option values. | no |
+| `attr` | Attributes to be added to the form field HTML tag. | no |
+| `options` | Options to be added to the form field. | no |
+| `previews` | Images that illustrate UI changes when this option is selected. | no |
+
+## Example configuration
+
+```yaml
+#DemoBundle/Resources/views/layouts/first_theme/theme.yml
+configuration:
+    sections:
+        header:
+            label: Header
+            options:
+                header_menu:
+                    label: Header Menu
+                    type: checkbox
+                    default: unchecked
+                    options:
+                        required: false
+                    previews:
+                        checked: 'path/to/image/checked.png'
+                        unchecked: 'path/to/image/unchecked.png'
+        general:
+            label: General
+            options:
+                screen:
+                    label: Screen
+                    type: select
+                    values:
+                        integrated: Integrated
+                        standalone: Standalone
+                    previews: []
+                filters_position:
+                    label: Filters Position
+                    type: radio
+                    default: top
+                    values:
+                        top: top
+                        sidebar: sidebar
+                negative_number:
+                    label: Negative Number
+                    type: number
+                    default: -2.35
+                    options:
+                        constraints: [] # overrides the default PositiveOrZero constraint
+```
+
+<Note>
+Translation keys can be used for the `labels` section, and the `labels` and `values` options. If preview images are defined in the `DemoBundle/Resources/public/images` directory, make sure they are also in the project's public directory.
+</Note>
+
+<Note>
+For default previews and options when they don't have images, the reserved preview key `_default` can be used.
+</Note>
+
+## Validating theme configuration
+
+To validate theme configuration options, run:
+
+```bash
+bin/console oro:theme:configuration:validate
+```
+
+## How-to guides
+
+### Prevent deletion of entities stored in theme configuration
+
+If you want to forbid deleting entities that are stored in the theme configuration as the value of an option, register a delete voter service:
+
+```yaml
+services:
+    oro_cms.acl.voter.content_widget:
+        class: Oro\Bundle\ThemeBundle\Acl\Voter\ThemeConfigurationDependencyDeleteVoter
+        arguments:
+            - '@oro_entity.doctrine_helper'
+            - '@oro_theme.provider.theme_configuration'
+            - 'content_widget_selector'
+        calls:
+            - [setClassName, ['Oro\Bundle\CMSBundle\Entity\ContentWidget']]
+        tags:
+            - { name: security.voter }
+```
+
+This registers a security voter that prevents deletion of `ContentWidget` entities when they are referenced in the theme configuration as a `content_widget_selector` option value.

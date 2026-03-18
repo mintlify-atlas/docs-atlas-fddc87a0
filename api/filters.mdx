@@ -1,0 +1,327 @@
+---
+title: "Filters"
+description: "How to filter, sort, paginate, and include related resources in Oro REST API responses."
+---
+
+You can perform GET and DELETE operations on a subset of resource records by applying filters to resource fields. Available filters for a resource are listed in the **Documentation** tab of the method's expanded area in the [API Sandbox](/api/sandbox).
+
+Filters are specified as query string parameters:
+
+```http
+GET /api/users?filter[organization]=1 HTTP/1.1
+```
+
+## Filter types overview
+
+| Filter | Usage Example | Description |
+|---|---|---|
+| `fields` | `fields[owner]=id,name` | Limits response data to specified fields. |
+| `filter` | `filter[id]=1` or `filter[id][gt]=8` | Filters data by specific field values. Supports operators and ranges. |
+| `include` | `include=owner,organization` | Includes related resource data in the response. |
+| `page` | `page[size]=10&page[number]=1` | Paginates results. |
+| `sort` | `sort=id` or `sort=id,-name` | Sorts results. Prefix with `-` for descending order. |
+| `meta` | `meta=title` | Requests additional meta properties for resources. |
+
+## Fields filter
+
+By default, all fields are returned in the API response. Use the `fields` filter to retrieve only specific fields.
+
+<Tip>
+  Always use the `fields` filter and retrieve only the fields your application will use.
+</Tip>
+
+**Request**
+
+```http
+GET /api/users?fields[users]=username,email HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+**Response**
+
+```json
+{
+  "data": [
+    {
+      "type": "users",
+      "id": "1",
+      "attributes": {
+        "username": "admin",
+        "email": "admin@local.com"
+      }
+    },
+    {
+      "type": "users",
+      "id": "2",
+      "attributes": {
+        "username": "sale",
+        "email": "sale@example.com"
+      }
+    }
+  ]
+}
+```
+
+## Data filter
+
+The `filter` parameter filters results by specific field values. Use the syntax `filter[field][operator]=value`.
+
+The `eq` operator is optional: `filter[id]=1` and `filter[id][eq]=1` are equivalent.
+
+### Supported operators
+
+| Operator | Description | Example |
+|---|---|---|
+| `eq` | Equality (default) | `filter[id]=1` |
+| `neq` | Inequality | `filter[id][neq]=2` |
+| `lt` | Less than | `filter[id][lt]=3` |
+| `lte` | Less than or equal | `filter[id][lte]=4` |
+| `gt` | Greater than | `filter[id][gt]=5` |
+| `gte` | Greater than or equal | `filter[id][gte]=6` |
+| `exists` | Is not null (true/1/yes) or is null (false/0/no) | `filter[id][exists]=yes` |
+| `neq_or_null` | Inequal or null | `filter[id][neq_or_null]=test` |
+| `contains` | Contains text (strings) or all elements (to-many) | `filter[name][contains]=test` |
+| `not_contains` | Does not contain | `filter[name][not_contains]=test` |
+| `starts_with` | Starts with text | `filter[name][starts_with]=test` |
+| `not_starts_with` | Does not start with text | `filter[name][not_starts_with]=test` |
+| `ends_with` | Ends with text | `filter[name][ends_with]=test` |
+| `not_ends_with` | Does not end with text | `filter[name][not_ends_with]=test` |
+| `empty` | Empty or null | `filter[name][empty]=yes` |
+
+<Note>
+  The `contains`, `not_contains`, `starts_with`, `not_starts_with`, `ends_with`, `not_ends_with`, and `empty` operators are not enabled by default and must be explicitly enabled by a developer when configuring an API resource.
+</Note>
+
+**Multiple values** are separated by commas and combined with logical OR: `filter[id]=5,7` means `id = 5 OR id = 7`.
+
+**Ranges** use the `..` syntax: `filter[id]=5..7` means `id >= 5 AND id <= 7`.
+
+**Multiple filters** are combined with logical AND: `filter[id][gt]=8&filter[name]=a` means `id > 8 AND name = 'a'`.
+
+<Note>
+  You can filter by the same field multiple times with different operators, e.g., `filter[id][gte]=5&filter[id][lte]=7`.
+</Note>
+
+**Example with operators, pagination, and field selection**
+
+```http
+GET /api/users?filter[id][gt]=5&page[number]=1&page[size]=2&fields[users]=username,email HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+```json
+{
+  "data": [
+    {
+      "type": "users",
+      "id": "6",
+      "attributes": {
+        "username": "jimmy.henderson_c4261",
+        "email": "jimmy.henderson_c428e@example.com"
+      }
+    },
+    {
+      "type": "users",
+      "id": "7",
+      "attributes": {
+        "username": "gene.cardenas_c760d",
+        "email": "gene.cardenas_c7620@yahoo.com"
+      }
+    }
+  ]
+}
+```
+
+## Inclusion filter
+
+The `include` filter extends the response with related resource data. All included resources appear in an `included` section at the end of the response body.
+
+<Note>
+  When using the `fields` filter for the main resource and also using `include`, the `fields` filter must include the relationship field used in `include`.
+</Note>
+
+**Request**
+
+```http
+GET /api/users?fields[users]=username,email,roles&include=roles&page[number]=1&page[size]=1 HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+**Response**
+
+```json
+{
+  "data": [
+    {
+      "type": "users",
+      "id": "1",
+      "attributes": {
+        "username": "admin",
+        "email": "admin@local.com"
+      },
+      "relationships": {
+        "userRoles": {
+          "data": [
+            {"type": "userroles", "id": "3"}
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "userroles",
+      "id": "3",
+      "attributes": {
+        "extend_description": null,
+        "role": "ROLE_ADMINISTRATOR",
+        "label": "Administrator"
+      }
+    }
+  ]
+}
+```
+
+You can also limit the fields of the included resource:
+
+```http
+GET /api/users?fields[userroles]=label&fields[users]=username,email,roles&include=roles&page[number]=1&page[size]=1 HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+## Pagination filter
+
+By default, results are limited to 10 records per page starting from page 1.
+
+<ParamField query="page[size]" type="integer">
+  Number of records per page. Default is `10`. Set to `-1` to disable pagination and return all records (in this case `page[number]` is ignored).
+</ParamField>
+
+<ParamField query="page[number]" type="integer">
+  The page number. Default is `1`.
+</ParamField>
+
+**Example: Get the 2nd page with 20 records per page**
+
+```http
+GET /api/users?page[number]=2&page[size]=20 HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+## Sorting filter
+
+Use the `sort` filter to sort results by any available field. Default sort order is ascending. Prefix the field name with `-` for descending order.
+
+**Example: Sort by username descending**
+
+```http
+GET /api/users?filter[id][gt]=5&page[number]=1&page[size]=2&fields[users]=username,email&sort=-username HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+```json
+{
+  "data": [
+    {
+      "type": "users",
+      "id": "24",
+      "attributes": {
+        "username": "william.morrison_247fe",
+        "email": "william.morrison_2482c@msn.com"
+      }
+    },
+    {
+      "type": "users",
+      "id": "31",
+      "attributes": {
+        "username": "victor.nixon_54050",
+        "email": "victor.nixon_5406f@gmail.com"
+      }
+    }
+  ]
+}
+```
+
+## Meta property filter
+
+The `meta` filter requests additional meta properties for each item in the response.
+
+| Name | Description |
+|---|---|
+| `title` | A text representation of the resource. |
+
+**Example: Retrieve text representation of users**
+
+```http
+GET /api/users?meta=title HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+```json
+{
+  "data": [
+    {
+      "type": "users",
+      "id": "1",
+      "meta": {
+        "title": "John Doe"
+      },
+      "attributes": {
+        "username": "john.doe"
+      }
+    },
+    {
+      "type": "users",
+      "id": "2",
+      "meta": {
+        "title": "Ellen Rowell"
+      },
+      "attributes": {
+        "username": "ellen.rowell"
+      }
+    }
+  ]
+}
+```
+
+## Error examples
+
+**Wrong input type**
+
+Passing a string to an integer filter:
+
+```http
+GET /api/users?filter[id]=aaa HTTP/1.1
+```
+
+```json
+{
+  "errors": [{
+    "status": "400",
+    "title": "unexpected value exception",
+    "detail": "Expected integer value. Given \"aaa\".",
+    "source": {
+      "parameter": "filter[id]"
+    }
+  }]
+}
+```
+
+**Unknown filter**
+
+```http
+GET /api/users?filter[unknown]=aaa HTTP/1.1
+```
+
+```json
+{
+  "errors": [{
+    "status": "400",
+    "title": "filter constraint",
+    "detail": "Filter \"filter[unknown]\" is not supported.",
+    "source": {
+      "parameter": "filter[unknown]"
+    }
+  }]
+}
+```

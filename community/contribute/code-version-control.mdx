@@ -1,0 +1,87 @@
+---
+title: "Code version control"
+description: "Conventions for code version control in Oro projects, including Git usage, submitting pull requests, and writing commit messages."
+---
+
+The following is a set of conventions about code version control that strives to provide the best way to communicate enough context about every committed code change to fellow developers. These conventions should be used in all Oro projects, except for projects that have adopted other conventions.
+
+## Git and tools
+
+[Git](https://git-scm.com/) is the official version control system used for the majority of Oro projects. It allows for easy distribution of the source code and keeps each change under version control.
+
+[GitHub](https://github.com/) is the main collaborative development tool. If you do not have an account yet, [sign up](https://github.com/join).
+
+There are many tools to manage Git repositories, for example:
+
+- CLI git tools
+- PhpStorm Git Integration plugin
+- SourceTree
+- SmartGit
+
+## Submit a pull request
+
+The best way to contribute a bug fix or enhancement is to submit a pull request to the [Oro repository](https://github.com/oroinc/orocommerce-application) on GitHub.
+
+Before submitting your pull request, consider the following:
+
+- Search GitHub for an open or closed pull request that relates to your submission. You do not want to duplicate effort.
+- Sign the [Contributor License Agreement](/community/contribute/index#signing-a-contributor-license-agreement) (CLA) before submitting pull requests. The CLA must be signed for any code or documentation changes to be accepted.
+
+<Steps>
+  <Step title="Search for existing pull requests">
+    Check the GitHub repository for open or closed pull requests that relate to your submission to avoid duplicating effort.
+  </Step>
+  <Step title="Sign the CLA">
+    Sign the [Contributor License Agreement](https://www.oroinc.com/orocommerce/contributor-license-agreement) if you have not done so already.
+  </Step>
+  <Step title="Fork the repository">
+    Fork the appropriate Oro repository on GitHub and create a branch for your changes.
+  </Step>
+  <Step title="Make your changes">
+    Implement the bug fix or enhancement following the [code style guidelines](/community/contribute/code-style).
+  </Step>
+  <Step title="Write a clear commit message">
+    Follow the commit message conventions described below.
+  </Step>
+  <Step title="Submit the pull request">
+    Open a pull request against the Oro repository and describe what your changes do and why.
+  </Step>
+</Steps>
+
+## Add a commit message
+
+The merge commit message contains the message from the author of the changes. This helps reviewers understand what the changes were about and the reasoning behind them. Commit messages should include a list of performed actions or changes in the code.
+
+Use the following format:
+
+```text
+<Commit summary>
+
+- <action 1>
+- <action 2>
+- <action 3>
+- ...
+```
+
+**Example:**
+
+```text
+Fix inconsistent address field validation in contact form
+
+- Remove mandatory validation from fields in the secondary address form
+- Align field requirements with those in the initial address form
+- Add unit tests for address form validation logic
+```
+
+<Tip>
+  A good commit summary is short (under 72 characters), written in the imperative mood ("Fix bug" not "Fixed bug"), and describes what the commit does — not what you did.
+</Tip>
+
+## See also
+
+- [Code style](/community/contribute/code-style)
+- [Contribute to translations](/community/contribute/code-ui-translations)
+- [Contribute to documentation](/community/contribute/documentation)
+- [Report an issue](/community/report-issues/code)
+- [Report a security issue](/community/report-issues/security)
+- [Release process](/community/release-process)

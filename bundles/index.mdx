@@ -1,0 +1,36 @@
+---
+title: Bundles
+description: Reference documentation for all Oro application bundles, organized by platform category.
+---
+
+Bundles in Oro applications are collections of source code, configurations, and assets organized in a conventional structure, providing ready-to-use functionality. Each Oro application ships with many prebuilt bundles organized into composer packages.
+
+This section extends the Developer Guide by providing insight into core bundle implementation architecture and infrequently customized features. It is particularly useful for non-standard backend and frontend customizations, since many features are interconnected.
+
+<CardGroup cols={3}>
+  <Card title="Platform Bundles" icon="layers" href="/bundles/platform">
+    Core infrastructure bundles powering OroPlatform: API, entities, workflows, security, messaging, and more.
+  </Card>
+  <Card title="Commerce Bundles" icon="shopping-cart" href="/bundles/commerce">
+    OroCommerce-specific bundles for catalog, pricing, checkout, payments, promotions, storefront, and SEO.
+  </Card>
+  <Card title="CRM Bundles" icon="users" href="/bundles/crm">
+    OroCRM bundles for sales channels, analytics, activity tracking, and sales pipeline management.
+  </Card>
+</CardGroup>
+
+## Components
+
+The Oro Config Component provides additional resource types to the Symfony Config Component infrastructure responsible for loading configurations from different data sources and optionally monitoring them for changes.
+
+<CardGroup cols={3}>
+  <Card title="Cumulative Resources" icon="layers">
+    Provide a way to configure a bundle from other bundles by merging resource definitions across the application.
+  </Card>
+  <Card title="Configuration Merger" icon="git-merge">
+    Merge configurations of a resource from one or many bundles using replace or append strategies.
+  </Card>
+  <Card title="System Aware Resolver" icon="settings">
+    Makes configuration files dynamic by allowing calls to service methods, static methods, constants, and context variables.
+  </Card>
+</CardGroup>

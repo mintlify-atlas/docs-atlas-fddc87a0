@@ -1,0 +1,153 @@
+---
+title: "Logging"
+description: "Configure logging strategy, understand log levels, and follow best practices for Monolog in Oro applications."
+---
+
+Oro applications use Monolog integrated with the Symfony framework for logging. Logging is an important part of application observability and should be configured thoughtfully.
+
+## Default Logger Configuration
+
+In `prod` environment, the application is configured to:
+
+- Log all messages up to DEBUG level when an error or higher-level message occurs, writing to `var/logs/prod.log`
+- Send error log notifications to recipients configured in global application settings
+- For errors containing an Exception object in context, add the stack trace to the `stacktrace` context key
+
+If no errors occur, the application does not write any logs.
+
+### 404 and 405 Error Logging
+
+Logging of 404 and 405 errors is disabled by default. Enable it in the `monolog.handlers.main.excluded_http_codes` section of `config/config_prod.yml`.
+
+## Logging Strategy: What to Log
+
+Build a diagnostics toolkit that gives you enough information to diagnose non-reproducible problems after they happen. Log the following:
+
+- Business operations with detailed context for every step
+- Transitions (workflow transitions, user banned, checkout completed)
+- Integration points (calls, availability, response time)
+- Resource availability (limit reached, capacity exhausted)
+- Service availability (startup, shutdown, response time)
+- Input and output (if helpful for issue investigation)
+
+<Warning>
+  **Never log sensitive information.** Always use data anonymization or encryption to protect customer identities and sensitive business-critical information.
+</Warning>
+
+## Log Levels
+
+| Level | When to Use |
+|-------|-------------|
+| `EMERGENCY` | System is unusable |
+| `ALERT` | Immediate action required (e.g., website down, database unavailable) |
+| `CRITICAL` | Critical conditions; unexpected exceptions causing 500 errors |
+| `ERROR` | Runtime errors that don't require immediate action but should be monitored |
+| `WARNING` | Disturbing situations that are not errors (deprecated API, incomplete operations) |
+| `NOTICE` | Significant successful events (import complete, payment sent, final workflow transition) |
+| `INFO` | Moderate significance events (user login, action complete, email sent) |
+| `DEBUG` | Detailed debug information, usually only in dev environment |
+
+## Using the Logger
+
+### Inject Logger as a Dependency
+
+```php
+use Psr\Log\LoggerInterface;
+
+class MyService
+{
+    public function __construct(
+        private LoggerInterface $logger
+    ) {}
+
+    public function doSomething(): void
+    {
+        try {
+            // ... do work
+            $this->logger->info('Operation completed.', ['entity_id' => $entity->getId()]);
+        } catch (\Exception $e) {
+            $this->logger->error('Operation failed.', ['exception' => $e]);
+        }
+    }
+}
+```
+
+```yaml
+services:
+    acme.logger_aware_service:
+        class: Acme\Bundle\DemoBundle\Service\MyService
+        arguments: ['@logger']
+```
+
+### Use a Custom Logging Channel
+
+```yaml
+services:
+    acme.logger_aware_service:
+        class: Acme\Bundle\DemoBundle\Service\MyService
+        arguments: ['@logger']
+        tags:
+            - { name: monolog.logger, channel: oro_api }
+```
+
+## Message Formatting Best Practices
+
+Log messages should be:
+
+- Short and human-readable
+- Use placeholders instead of `sprintf()` for variables
+- Keep context data in the second argument, not embedded in the message string
+
+```php
+// Correct
+$this->logger->debug(
+    'Authentication failure, forward triggered.',
+    ['failure_path' => $path]
+);
+
+// Incorrect
+$this->logger->debug(
+    sprintf('Authentication failure, forward triggered. Path: %s', $path)
+);
+```
+
+### Placeholder Rules
+
+- Placeholder names must correspond to keys in the context array
+- Delimited with `{` and `}` with no whitespace
+- Only characters `A-Z`, `a-z`, `0-9`, `_`, and `.` are allowed in names
+
+## Context Guidelines
+
+- Avoid overly lengthy objects; use normalization to include only useful information
+- Never include sensitive data like user credentials
+- Use the `exception` key for passing Exception objects (this is required by PSR-3)
+- When adding a resource, include only the ID and relevant changed fields
+
+## Exception Handling
+
+```php
+// Constructor injection
+try {
+    // do some work
+} catch (\Exception $e) {
+    $this->logger->error($message, ['exception' => $e]);
+    // optionally show user-friendly message
+    $this->session->getFlashBag()->add('warning', $message);
+}
+```
+
+```php
+// LoggerAwareInterface
+try {
+    // do some work
+} catch (\Exception $e) {
+    if (null !== $this->logger) {
+        $this->logger->error($message, ['exception' => $e]);
+    }
+}
+```
+
+<Warning>
+  Do not catch exceptions solely for logging. Symfony handles uncaught exceptions. Catching exceptions without either recovering or logging is always incorrect.
+</Warning>

@@ -1,0 +1,121 @@
+---
+title: JavaScript Modularity
+description: ES6, AMD, and CommonJS module patterns used in Oro applications, including how to load remote scripts at runtime.
+---
+
+Oro uses the **ES6** modularity approach as a best practice. Since the JavaScript build is produced with webpack, other module types are also supported (AMD, CommonJS).
+
+<Note>
+Since OroPlatform adopted ES6 only starting from version 4, many legacy **AMD** modules are still present in the codebase.
+</Note>
+
+## ES6 modules (recommended)
+
+ES Modules are the ECMAScript standard for working with modules. To make a component available in other files, you export it from its source file and import it where needed using the `export` and `import` keywords.
+
+```javascript
+import BaseEmailVariableView from 'oroemail/js/email/variable/view';
+
+const MyEmailVariableView = BaseEmailVariableView.extend({
+    /* define extended logic here */
+});
+
+export default MyEmailVariableView;
+```
+
+<Tip>
+ES6 modules are the recommended approach because they automatically resolve cyclic dependencies, have readable syntax, and support partial imports.
+</Tip>
+
+## AMD and CommonJS (legacy)
+
+AMD (**Asynchronous Module Definition**) is a concept for creating modular JavaScript code with a defined set of dependencies. It defines the order in which resources are loaded and executed, keeping the global scope clean.
+
+```javascript
+define(function (require) {
+    'use strict';
+
+    const BaseEmailVariableView = require('oroemail/js/email/variable/view');
+
+    const MyEmailVariableView = BaseEmailVariableView.extend({
+        /* define extended logic here */
+    });
+
+    return MyEmailVariableView;
+});
+```
+
+<Note>
+AMD and CommonJS modules are considered legacy patterns in Oro. Prefer ES6 modules for new code.
+</Note>
+
+## Loading scripts from remote resources
+
+Sometimes you need to load a dependency not managed by webpack. For this, use the [scriptjs](https://github.com/ded/script.js) library. It downloads and evaluates the external script at runtime.
+
+```javascript
+import scriptjs from 'scriptjs';
+import BaseView from 'oroui/jsbase/view';
+
+const MyView = BaseView.extend({
+    initialize() {
+        scriptjs('foo.js', () => {
+            // foo.js is ready
+            this.doSomething();
+        });
+    },
+
+    doSomething() {
+        /* do something */
+    }
+});
+
+export default MyView;
+```
+
+## Comparison of module formats
+
+<Tabs>
+  <Tab title="ES6 (recommended)">
+    ```javascript
+    // Import
+    import BaseView from 'oroui/js/app/views/base/view';
+
+    // Export
+    const MyView = BaseView.extend({ /* ... */ });
+    export default MyView;
+    ```
+
+    Benefits:
+    - Standard ECMAScript syntax
+    - Automatic cyclic dependency resolution
+    - Supports partial (named) imports
+    - Tree-shaking friendly
+  </Tab>
+  <Tab title="AMD (legacy)">
+    ```javascript
+    define(function (require) {
+        'use strict';
+
+        const BaseView = require('oroui/js/app/views/base/view');
+
+        const MyView = BaseView.extend({ /* ... */ });
+
+        return MyView;
+    });
+    ```
+
+    Use only when maintaining existing legacy modules.
+  </Tab>
+  <Tab title="CommonJS (legacy)">
+    ```javascript
+    const BaseView = require('oroui/js/app/views/base/view');
+
+    const MyView = BaseView.extend({ /* ... */ });
+
+    module.exports = MyView;
+    ```
+
+    Use only when maintaining existing legacy modules.
+  </Tab>
+</Tabs>

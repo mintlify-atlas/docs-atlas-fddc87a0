@@ -1,0 +1,59 @@
+---
+title: "Bundles and Extensions"
+description: "Create bundles, install extensions from the Oro Extensions Store, and publish your own extensions."
+---
+
+Oro applications are built around a bundle system. All functionality is organized in Symfony bundles, and you can extend the platform by creating your own bundles or installing extensions from the Oro Extensions Store.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Create a Bundle" icon="plus" href="/backend/extension">
+    Learn how to create a new Symfony bundle for your custom code in an Oro application.
+  </Card>
+  <Card title="Install Extension from Store" icon="download" href="/backend/extension">
+    Install extensions from the Oro Extensions Store using Composer.
+  </Card>
+  <Card title="Add Extension to Store" icon="upload" href="/backend/extension">
+    Publish your custom extension on the Oro Extensions Store for the community.
+  </Card>
+</CardGroup>
+
+## Creating a Bundle
+
+All custom code for an Oro application must be organized in bundles. A bundle is a Symfony bundle that:
+
+- Lives in the `src/` directory of your application
+- Has a priority greater than `210` to load after all core Oro bundles
+- Can override configuration from Oro bundles
+- Can define its own entities, controllers, services, templates, and configuration
+
+### Bundle Structure
+
+A typical Oro bundle has the following structure:
+
+```
+src/Acme/Bundle/DemoBundle/
+├── AcmeDemoBundle.php           # Bundle class
+├── Controller/                  # Controllers
+├── Entity/                      # Doctrine entities
+├── Migrations/                  # Database migrations
+├── Resources/
+│   ├── config/
+│   │   └── oro/                 # Oro-specific config (features, ACLs, etc.)
+│   └── views/                   # Twig templates
+└── Tests/                       # Unit and functional tests
+```
+
+## Installing Extensions
+
+Extensions from the Oro Extensions Store can be installed using Composer:
+
+```bash
+composer require vendor/extension-name
+php bin/console oro:platform:update --env=prod
+```
+
+<Note>
+  Always review the extension's compatibility with your version of OroPlatform before installation.
+</Note>

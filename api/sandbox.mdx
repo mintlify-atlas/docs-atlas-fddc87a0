@@ -1,0 +1,103 @@
+---
+title: "API Sandbox"
+description: "Use the built-in API sandbox to perform JSON:API requests directly from your Oro application instance."
+---
+
+The API sandbox page enables you to perform API requests directly from the Oro application instance, without needing an external HTTP client.
+
+## Accessing the sandbox
+
+<Tabs>
+  <Tab title="OroCommerce storefront">
+    ```
+    http://<hostname_of_your_oro_application>/api/doc
+    ```
+  </Tab>
+  <Tab title="OroCommerce back-office">
+    ```
+    http://<hostname_of_your_oro_application>/admin/api/doc
+    ```
+    <Note>The `admin` prefix is the default and can be changed by your administrator.</Note>
+  </Tab>
+</Tabs>
+
+The sandbox page displays a list of all available JSON:API resources.
+
+## Navigating resources and methods
+
+To review available methods for a resource, click the resource row or the **List Operations** link on the right. You will see the methods grouped in blocks by resource URI.
+
+To access the documentation and sandbox form for a specific method, click the method row for a given resource URI. Two tabs appear in the expanded area:
+
+- **Documentation** — describes the method, its parameters, and expected responses
+- **Sandbox** — a form you can use to send live requests
+
+To expand all methods for a resource at once, click the **Expand Operations** link. To collapse them, click the **Show/hide** link.
+
+To switch between different API types (e.g., JSON:API and JSON:API (SKU) for OroCommerce), click the required type at the top of the page.
+
+<Note>
+  On the OroCommerce storefront sandbox, you can select the **JSON:API (SKU)** type to use product SKUs instead of product IDs. Send the `X-Product-ID: sku` request header in each request.
+</Note>
+
+## Retrieve a single record
+
+<Steps>
+  <Step title="Open a resource">
+    Click the API resource row on the sandbox page to expand the methods block.
+  </Step>
+  <Step title="Find the GET method">
+    Locate the `/api/your_resource/{id}` block and click the **GET** method row.
+  </Step>
+  <Step title="Open the Sandbox tab">
+    Click the **Sandbox** tab to see the request form.
+  </Step>
+  <Step title="Enter the record ID">
+    Specify the record ID in the **id** field in the **Requirements** section.
+  </Step>
+  <Step title="Send the request">
+    Click **Try!** to send the request to the server.
+  </Step>
+</Steps>
+
+After the response is received, the following sections appear at the bottom of the Sandbox tab:
+
+- **Request URL** — the full URL sent to the server
+- **Response Headers** — includes the status code (e.g., `200 OK`)
+- **Response Body** — the entity data in JSON format
+- **Curl Command Line** — an equivalent `curl` command to reproduce the request
+
+## Edit a record
+
+<Steps>
+  <Step title="Open a resource">
+    Click the API resource row on the sandbox page to expand the methods block.
+  </Step>
+  <Step title="Find the PATCH method">
+    Locate the `/api/your_resource/{id}` block and click the **PATCH** method row.
+  </Step>
+  <Step title="Open the Sandbox tab">
+    Click the **Sandbox** tab to see the request form.
+  </Step>
+  <Step title="Enter the record ID">
+    Specify the record ID in the **id** field of the **Requirements** section.
+  </Step>
+  <Step title="Provide the request body">
+    In the **Content** section, specify the changes. For example, to change `firstName` to `John` for the user with id `1`:
+
+    ```json
+    {
+      "data": {
+        "type": "users",
+        "id": "1",
+        "attributes": {
+          "firstName": "John"
+        }
+      }
+    }
+    ```
+  </Step>
+  <Step title="Send the request">
+    Click **Try!** to send the request. If you have edit permission on the record, the updated data appears in the **Response Body** section.
+  </Step>
+</Steps>

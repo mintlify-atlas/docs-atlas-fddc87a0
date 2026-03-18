@@ -1,0 +1,299 @@
+---
+title: "Contribute to documentation"
+description: "How to contribute to the Oro documentation, including forking, building locally, formatting with reStructuredText, and submitting pull requests."
+---
+
+We use [reStructuredText](http://docutils.sourceforge.net/rst.html) markup language to write the documentation and [Sphinx](http://sphinx-doc.org/rest.html) to prepare it for publication at `https://doc.oroinc.com/`.
+
+Documentation source files are maintained in the [dedicated GitHub repository](https://github.com/oroinc/documentation).
+
+<Note>
+  The use of the documentation is subject to the [CC-BY-NC-SA 4.0](https://github.com/oroinc/documentation/blob/master/LICENSE) license. Before submitting documentation changes in a pull request, sign the [Contributor License Agreement](https://www.oroinc.com/orocommerce/contributor-license-agreement) (CLA).
+</Note>
+
+## Fork the documentation project
+
+For small changes, use the **Edit this file** button directly in the GitHub UI. It will automatically fork the [Oro documentation](https://github.com/oroinc/documentation) repository and let you create and submit a pull request once you finish editing.
+
+For large volumes of updates, fixes, and enhancements, use the following process:
+
+<Steps>
+  <Step title="Fork the repository">
+    [Fork](https://docs.github.com/en/get-started/quickstart/fork-a-repo) the documentation repository on GitHub.
+  </Step>
+  <Step title="Clone the fork">
+    [Clone](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository) the forked repository to your local machine.
+  </Step>
+  <Step title="Update documentation">
+    Update your local copy of the documentation. See [Update documentation](#update-documentation) for more information on the process and formatting.
+  </Step>
+  <Step title="Build and test">
+    Build and test the documentation before submitting a pull request to ensure you have not introduced any layout or formatting issues.
+
+    Install [Docker](https://www.docker.com/), then run:
+
+    ```bash
+    docker bake --load
+    ```
+
+    This generates the documentation in `./_build/html` and creates a Docker image.
+
+    <Tip>
+      By default, this command builds only the current branch. To build documentation as it appears on the website (including version selection in the index), set the appropriate variables: `MAINTENANCE_BRANCHES=5.1|6.0|6.1|master`. To generate documentation in Markdown format instead of HTML, set `BUILDER="markdown"`.
+    </Tip>
+  </Step>
+  <Step title="Submit a pull request">
+    Create a pull request in the [Oro documentation](https://github.com/oroinc/documentation) repository with changes from your forked repository. After review, your changes will be merged and published.
+  </Step>
+</Steps>
+
+## Update documentation
+
+This section covers the basic information for text formatting using reStructuredText (reST) markup language.
+
+For more information, see Sphinx's [reStructuredText Primer](http://sphinx-doc.org/rest.html) and the [Quick reStructuredText](http://docutils.sourceforge.net/docs/user/rst/quickref.html) by docutils.
+
+### Documentation structure and topic organization
+
+The documentation is organized into a tree hierarchy of sections using `toctree` directives in the `index.rst` files. Sections of the same level reside in the same folder, which simplifies navigation and sibling reference.
+
+Sample file structure:
+
+```none
++ user:
+    - index.rst
+    + back-office
+        - topic-1.rst
+        - topic-2.rst
+        - topic-3.rst
+        - index.rst
+    + storefront
+    + img
+        - create_accounts.png
+        - lead_statistics.png
+
++ backend:
+    - index.rst
+    + integration
+        - email.rst
+        - LDAP.rst
+    + api
+        - firewall-authenticators.rst
+        - request-types.rst
+
+- index.rst
+```
+
+### Basic reST syntax
+
+<AccordionGroup>
+  <Accordion title="Headings">
+    Use underlines with `=`, `-`, `^`, `~`, `"` to mark sections:
+
+    ```none
+    Section 1
+    =========
+
+    Section 1.1
+    -----------
+
+    Section 1.1.1
+    ^^^^^^^^^^^^^
+
+    Section 1.1.1.1
+    ~~~~~~~~~~~~~~~
+
+    Paragraph Title
+    """""""""""""""
+    ```
+
+    Preserve the same level of indentation for all lines of a paragraph.
+  </Accordion>
+  <Accordion title="Inline markup">
+    - Surround text with one asterisk (`*`) for *italic* text.
+    - Surround text with two asterisks (`**`) for **bold** text.
+    - Surround text with double back quotes (` `` `) for `preformatted` text.
+    - Escape these symbols with a backslash (`\`) to use them without affecting text style.
+  </Accordion>
+  <Accordion title="Bulleted list">
+    Start lines with `*`, `+`, or `-` followed by whitespace:
+
+    ```none
+    * Item A
+    * Item B
+
+        - Item C
+        - Item D
+
+            + Item E
+            + Item F
+    ```
+  </Accordion>
+  <Accordion title="Numbered list">
+    Start lines with Arabic numerals, letters, or Roman numerals. Use `#` for automatic enumeration:
+
+    ```none
+    1. Item A
+    2. Item B
+
+         a) Item C
+         b) Item D
+
+              i. Item E
+              ii. Item F
+    ```
+  </Accordion>
+  <Accordion title="Text blocks (callouts)">
+    | Block type | RST syntax |
+    |---|---|
+    | Attention | `.. attention:: The message text.` |
+    | Caution | `.. caution:: The caution message.` |
+    | Warning | `.. warning:: The warning message.` |
+    | Hint | `.. hint:: The hint message.` |
+    | Note | `.. note:: The note message.` |
+    | Tip | `.. tip:: The tip message.` |
+    | Important | `.. important:: The important message.` |
+  </Accordion>
+  <Accordion title="Tables">
+    **Option 1: Grid table**
+
+    ```none
+    +------------+------------+-----------+
+    | Header 1   | Header 2   | Header 3  |
+    +============+============+===========+
+    | Cell 1.1   | Cell 1.2   | Cell 1.3  |
+    +------------+------------+-----------+
+    | Cell 2.1   | Cell 2.2   | Cell 2.3  |
+    +------------+------------+-----------+
+    ```
+
+    **Option 2: CSV table**
+
+    ```none
+    .. csv-table::
+       :header: "**OroCommerce Field**","**Outlook Field**"
+       :widths: 20, 20
+
+       "Subject","Subject"
+       "Priority","Priority"
+       "Due Date","Due Date"
+    ```
+  </Accordion>
+</AccordionGroup>
+
+### File naming conventions
+
+Follow these recommendations when naming new documentation files:
+
+- Use a topic-based approach (e.g., `user-management-permissions-organization.rst`).
+- Use lowercase letters and Arabic numbers only.
+- Separate multiple words with a dash (`-`), not an underscore, to form correct HTML links.
+- Avoid special symbols (`/`, `$`, `#`, etc.).
+- Save files with the `.rst` extension.
+
+### Add a new topic
+
+<Steps>
+  <Step title="Create the topic">
+    Create topic contents using reStructuredText format and save it following the file naming conventions.
+  </Step>
+  <Step title="Follow heading conventions">
+    All headers in Oro documentation must be capitalized, except for articles (a, the) unless they are the first word, and short prepositions (at, or, on, etc.).
+
+    Strive for consistency — whenever possible, start headers with the same part of speech across all subheaders in a section.
+  </Step>
+  <Step title="Add the topic to the table of contents">
+    Identify the best location in the documentation structure, move the file to the selected folder, and append the relative document name (without `.rst` extension) to the `toctree` definition in the parent topic's `index.rst`.
+
+    **Before:**
+
+    ```none
+    .. toctree::
+       :maxdepth: 1
+
+       price-attributes
+
+       price-list-management
+    ```
+
+    **After:**
+
+    ```none
+    .. toctree::
+       :maxdepth: 1
+
+       price-attributes
+
+       price-list-management
+
+       additional-pricelist-management-info
+    ```
+
+    <Tip>
+      If you are adding more than one topic covering the same domain, consider grouping them into a folder with a dedicated `index.rst` file. Add the reference to `index.rst` at the appropriate level in the documentation hierarchy.
+    </Tip>
+  </Step>
+</Steps>
+
+## Internal and external links
+
+### Internal links
+
+To reference any section of the documentation, create an anchor (label) at the top of the section and refer to it explicitly:
+
+```none
+.. _anchor-name:
+
+Quotes
+======
+
+See the :ref:`Quotes <anchor-name>` section for more details.
+```
+
+To link to a header in the same file:
+
+```none
+Section About the Elephants
+===========================
+
+Here goes detailed information about the elephants.
+
+Section About the Mice
+======================
+
+We have no info about the mice at the moment, but you can entertain yourself
+with some reading in `Section About the Elephants`_.
+```
+
+### External links
+
+At Oro, external links are formatted to open in a new tab using raw HTML:
+
+1. Put the word or phrase that will serve as a link in vertical bars:
+
+   ```none
+   |GDPR portal|
+   ```
+
+2. Add the corresponding link include at the bottom of your documentation page:
+
+   ```none
+   .. include:: /include/include-links-cloud.rst
+      :start-after: begin
+   ```
+
+3. In the include file, embed the link in HTML with the `target="_blank"` parameter:
+
+   ```none
+   .. |GDPR portal| raw:: html
+
+      <a href="https://www.eugdpr.org/" target="_blank">GDPR portal</a>
+   ```
+
+## See also
+
+- [Version control](/community/contribute/code-version-control)
+- [Code style](/community/contribute/code-style)
+- [Contribute to translations](/community/contribute/code-ui-translations)
+- [Report an issue](/community/report-issues/code)
+- [Report a security issue](/community/report-issues/security)

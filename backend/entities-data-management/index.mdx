@@ -1,0 +1,64 @@
+---
+title: "Entities Data Management"
+description: "Manage entity data using fixtures, workflows, operations, processes, and data audit in Oro applications."
+---
+
+This section describes the elements of entities data management and their configuration in Oro applications.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Fixtures and Demo Data" icon="database" href="/backend/entities-data-management">
+    Load fixtures and demo data to populate the application for development and testing.
+  </Card>
+  <Card title="Reports and Segments" icon="chart-bar" href="/backend/entities-data-management">
+    Build reports and create entity segments for targeted data analysis.
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/backend/entities-data-management">
+    Define and manage entity lifecycle workflows with transitions, conditions, and actions.
+  </Card>
+  <Card title="Operations (Actions)" icon="play" href="/backend/entities-data-management">
+    Create custom operations that can be triggered from the UI or programmatically.
+  </Card>
+  <Card title="Processes" icon="gears" href="/backend/entities-data-management">
+    Configure automatic processes that respond to entity events.
+  </Card>
+  <Card title="Data Audit" icon="clock-rotate-left" href="/backend/entities-data-management">
+    Track and review changes to entity data over time.
+  </Card>
+</CardGroup>
+
+## Workflows
+
+Workflows are a powerful tool for managing the lifecycle of entities. They define:
+
+- **Steps** — states that an entity can be in (e.g., "New", "In Progress", "Closed")
+- **Transitions** — actions that move an entity from one step to another
+- **Conditions** — rules that determine when a transition is allowed
+- **Actions** — operations executed when a transition occurs
+
+## Operations
+
+Operations (also called Actions) are reusable, configurable actions that can be:
+
+- Triggered from datagrid rows or form buttons
+- Executed via the API
+- Controlled by access permissions
+- Configured to appear only under specific conditions
+
+## Processes
+
+Processes automatically execute a series of actions in response to entity events such as:
+
+- Entity creation
+- Entity update
+- Entity deletion
+
+## Data Audit
+
+Data audit tracks all changes to auditable entities, recording:
+
+- What changed
+- Who made the change
+- When the change occurred
+- The old and new values

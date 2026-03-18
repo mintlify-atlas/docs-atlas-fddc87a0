@@ -1,0 +1,83 @@
+---
+title: "Entities"
+description: "Create, extend, and configure entities in Oro applications. Work with CRUD operations, data grids, and access permissions."
+---
+
+OroCommerce equips developers with powerful tools to manage both simple and complex data entities, including all entity attributes (fields) and relations. You can enable standard CRUD pages for a new entity and add more fields to existing entities by adding new entity properties, creating migration scripts, and modifying templates.
+
+## Core Entity Topics
+
+<CardGroup cols={2}>
+  <Card title="Create Entities" icon="plus" href="/backend/entities">
+    Define new entity classes and configure their properties, relations, and metadata.
+  </Card>
+  <Card title="Extend Entities" icon="expand" href="/backend/entities">
+    Add fields to existing entities using option enums, extended associations, and serialized fields.
+  </Card>
+  <Card title="Configure Entities" icon="sliders" href="/backend/entities">
+    Define configuration attributes, add configuration options, and access entity configurations.
+  </Card>
+  <Card title="CRUD Operations" icon="pencil" href="/backend/entities">
+    Implement create, read, update, and delete operations for entities.
+  </Card>
+</CardGroup>
+
+## Entity Extensions
+
+<AccordionGroup>
+  <Accordion title="Extend Entities">
+    Entity extension options include:
+
+    - **Option Enum Set Fields** — define fields with a fixed set of allowed values
+    - **Extended Associations** — create associations between extended entities
+    - **Multi-Target Extended Associations** — create associations targeting multiple entity types
+    - **Serialized Fields** — store fields as serialized data without schema changes
+    - **Validation for Extended Fields** — add validation rules to extended fields
+    - **Custom Form Types for Fields** — define custom form rendering for extended fields
+  </Accordion>
+  <Accordion title="Entity Configuration">
+    Configuration options for entities:
+
+    - **Define Configuration Attributes** — add metadata to entity and field configuration
+    - **Implementation** — implement configuration through DI configuration
+    - **Add Configuration Options** — extend entity configuration with additional options
+    - **Access Entity Configuration** — read entity configuration values at runtime
+  </Accordion>
+  <Accordion title="Data Grids">
+    Datagrids display entity data in tabular form and support:
+
+    - Column configuration and renderers
+    - Filtering, sorting, and pagination
+    - Row actions and mass actions
+    - Passing request parameters to grids
+  </Accordion>
+</AccordionGroup>
+
+## Additional Topics
+
+<CardGroup cols={2}>
+  <Card title="Entity Aliases" icon="tag" href="/backend/entities">
+    Define human-readable aliases for entity class names.
+  </Card>
+  <Card title="Entity Activities" icon="bolt" href="/backend/entities">
+    Link activities (calls, tasks, emails) to entities.
+  </Card>
+  <Card title="Entity Fallback Values" icon="arrow-down" href="/backend/entities">
+    Use fallback values that cascade across entity scopes.
+  </Card>
+  <Card title="Protect Entities Using ACLs" icon="shield" href="/backend/entities">
+    Apply access control lists to restrict entity operations by role.
+  </Card>
+  <Card title="Merge Entities" icon="code-merge" href="/backend/entities">
+    Merge duplicate entity records while preserving data integrity.
+  </Card>
+  <Card title="Data Sanitization" icon="eraser" href="/backend/entities">
+    Sanitize entity data for privacy compliance or testing.
+  </Card>
+  <Card title="Fixtures" icon="database" href="/backend/entities">
+    Load test and demo data using Doctrine fixtures.
+  </Card>
+  <Card title="Partial Indexes" icon="magnifying-glass" href="/backend/entities">
+    Create partial database indexes for improved query performance.
+  </Card>
+</CardGroup>

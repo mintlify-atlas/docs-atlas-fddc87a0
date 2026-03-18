@@ -1,0 +1,196 @@
+---
+title: "Authorization Code Grant Type"
+description: "How to obtain an access token using the OAuth 2.0 Authorization Code grant, including PKCE support for public clients."
+---
+
+The Authorization Code grant type supports both confidential and public clients.
+
+- **Confidential clients** are capable of maintaining the confidentiality of their credentials (e.g., a server-side application with restricted access).
+- **Public clients** are incapable of securing credentials (e.g., native mobile apps, browser-based apps) and must use the PKCE extension.
+
+Oro supports the [PKCE extension (RFC 7636)](https://datatracker.ietf.org/doc/html/rfc7636) to prevent CSRF and authorization code injection attacks.
+
+## Step 1: Obtain the authorization code
+
+Redirect the user to the authorization server.
+
+<Tabs>
+  <Tab title="Storefront">
+    ```
+    https://yourapplication/oauth2-token/authorize
+    ```
+  </Tab>
+  <Tab title="Back-office">
+    ```
+    https://yourapplication/{backend_prefix}/oauth2-token/authorize
+    ```
+    The default `{backend_prefix}` is `admin`.
+  </Tab>
+</Tabs>
+
+Include the following query parameters:
+
+<ParamField query="response_type" type="string" required>
+  Must be `code`.
+</ParamField>
+
+<ParamField query="client_id" type="string" required>
+  The client identifier.
+</ParamField>
+
+<ParamField query="redirect_uri" type="string">
+  The URI to redirect to after authorization. If omitted, the pre-registered redirect URI is used.
+</ParamField>
+
+<ParamField query="code_challenge" type="string">
+  Required for public clients. Generated using the S256 method per RFC 7636.
+</ParamField>
+
+<ParamField query="code_challenge_method" type="string">
+  Must be `S256` when `code_challenge` is provided.
+</ParamField>
+
+**Basic authorization code request**
+
+```http
+GET /oauth2-token/authorize?response_type=code&client_id=your_client_identifier&redirect_uri=https://your_redirect_uri.com HTTP/1.1
+```
+
+**With PKCE (for public clients)**
+
+```http
+GET /oauth2-token/authorize?response_type=code&client_id=your_client_identifier&redirect_uri=https://your_redirect_uri.com&code_challenge=your_code_challenge&code_challenge_method=S256 HTTP/1.1
+```
+
+After the user logs in and approves the client, they are redirected to the `redirect_uri` with a `code` parameter in the query string.
+
+<Note>
+  If the OAuth application was created with the **Skip User Consent** option, the approval page is skipped and the client is approved automatically.
+</Note>
+
+## Obtain authorization code for a visitor
+
+To obtain an authorization code for a visitor (guest), send the redirect to `/oauth2-token/authorize-visitor`:
+
+```http
+GET /oauth2-token/authorize-visitor?response_type=code&client_id=your_client_identifier&redirect_uri=https://your_redirect_uri.com HTTP/1.1
+```
+
+The user is redirected back without confirmation. To transfer a visitor's shopping list to a user, include the visitor's access token as `visitor_access_token`:
+
+```http
+GET /oauth2-token/authorize?response_type=code&client_id=your_client_identifier&redirect_uri=https://your_redirect_uri.com&visitor_access_token=visitor's_access_token HTTP/1.1
+```
+
+## Step 2: Generate the access token
+
+Once you have the authorization code, send a POST request to exchange it for an access token.
+
+<Steps>
+  <Step title="Provide the request URL">
+    Combine your application URL with the `/oauth2-token` slug: `https://yourapplication/oauth2-token`
+  </Step>
+  <Step title="Set the Content-Type header">
+    ```
+    Content-Type: application/json
+    ```
+  </Step>
+  <Step title="Send the POST request">
+    Include the following body parameters.
+  </Step>
+  <Step title="Use the access token">
+    The response contains an `access_token` valid for 3600 seconds.
+  </Step>
+</Steps>
+
+**Request**
+
+```http
+POST /oauth2-token HTTP/1.1
+Content-Type: application/json
+```
+
+**Request body (confidential client)**
+
+```json
+{
+    "grant_type": "authorization_code",
+    "client_id": "your client identifier",
+    "client_secret": "your client secret",
+    "redirect_uri": "redirect URI the user was redirected back to",
+    "code": "your authorization code"
+}
+```
+
+**Request body (public client)**
+
+```json
+{
+    "grant_type": "authorization_code",
+    "client_id": "your client identifier",
+    "redirect_uri": "redirect URI the user was redirected back to",
+    "code": "your authorization code",
+    "code_verifier": "code verifier string that was used to generate code challenge"
+}
+```
+
+**Response body**
+
+```json
+{
+    "token_type": "Bearer",
+    "expires_in": 3600,
+    "access_token": "your access token"
+}
+```
+
+<ResponseField name="token_type" type="string">
+  Always `Bearer`.
+</ResponseField>
+
+<ResponseField name="expires_in" type="integer">
+  Token validity in seconds. Default is `3600` (1 hour). Configurable in `config/config.yml`.
+</ResponseField>
+
+<ResponseField name="access_token" type="string">
+  A JSON web token signed with the authorization server's private key.
+</ResponseField>
+
+## Step 3: Make API requests
+
+Include the access token in the `Authorization` header:
+
+```http
+GET /api/users HTTP/1.1
+Accept: application/vnd.api+json
+Authorization: Bearer your access token
+```
+
+Alternatively, the access token can be included as a body parameter per [RFC 6750](https://www.rfc-editor.org/rfc/rfc6750):
+
+<Note>
+  When sending the access token as a body parameter, the request must include `Content-Type: application/vnd.api+json`.
+</Note>
+
+```http
+POST /api/users HTTP/1.1
+Accept: application/vnd.api+json
+Content-Type: application/vnd.api+json
+
+{
+    "access_token": "your_access_token",
+    "data": {
+      "type": "contacts",
+      "attributes": {
+        "firstName": "Jerry12",
+        "lastName": "Coleman2"
+      }
+    }
+}
+```
+
+<Warning>
+  Access tokens for back-office and storefront API are not interchangeable. A token generated for the back-office will be denied when used with storefront API resources.
+</Warning>
+
+The access token can be reused until it expires. Request a new token when the previous one expires.

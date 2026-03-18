@@ -1,0 +1,91 @@
+---
+title: "Application Architecture"
+description: "Fundamentals of Oro application architecture, technology stack, and application structure for backend developers."
+---
+
+## What is an Oro Application
+
+Oro application is a PHP web application built on the Symfony framework. It provides the following key benefits:
+
+- **Runs on any OS** — although Linux is recommended
+- **Scalable** — can be scaled up and down via message queue, indexes, and search
+- **Extendable** — extend via packages from the [Oro Extensions Store](https://extensions.oroinc.com/oroplatform/) or build your own
+- **Customizable** — inherits most Symfony development techniques and extends them for business-specific customization
+
+### Licensing
+
+Community versions of Oro applications are distributed under the [OSL-3.0](http://opensource.org/licenses/OSL-3.0) license. The community edition of OroPlatform is distributed under the [MIT](https://opensource.org/licenses/MIT) license. Enterprise editions use a custom End User License Agreement.
+
+## Architecture Overview
+
+<CardGroup cols={2}>
+  <Card title="Technology Stack" icon="layer-group" href="/backend/architecture">
+    Client side (web browser, API clients) and server side (PHP, database, file storage, search engine, cache) components.
+  </Card>
+  <Card title="Application Structure" icon="folder-tree" href="/backend/architecture">
+    Source code repositories, distribution model, file system structure, and file permissions.
+  </Card>
+  <Card title="Application Framework" icon="code" href="/backend/architecture">
+    How Oro uses Symfony as its base framework, how to create functionality, and how to publish extensions.
+  </Card>
+  <Card title="Application Customization" icon="paintbrush" href="/backend/architecture">
+    Customize source code, implement changes, and publish your customization as a package.
+  </Card>
+</CardGroup>
+
+## Key Topics
+
+<AccordionGroup>
+  <Accordion title="Technology Stack">
+    The Oro application technology stack includes:
+
+    **Client Side**
+    - Web browser (for back-office users)
+    - API client (for integrations and storefront)
+
+    **Server Side**
+    - Oro PHP Application (Symfony-based)
+    - Web Server (Apache or Nginx) + PHP >= 8.4
+    - PostgreSQL >= 16.1 as the primary database
+    - File storage (local or cloud-based)
+    - Session storage
+    - Message queue (DBAL or RabbitMQ)
+    - Search engine (standard or Elasticsearch for Enterprise)
+    - Cache storage (Redis recommended)
+  </Accordion>
+  <Accordion title="Application Structure">
+    The Oro application structure is built around:
+
+    - **Source code repositories** — application repository and package repositories
+    - **Distribution model** — packages distributed via Composer
+    - **File system structure** — includes `src/`, `config/`, `templates/`, `translations/`, `var/`, `public/`
+    - **Bundle system** — functionality organized in Symfony bundles
+  </Accordion>
+  <Accordion title="Application Framework">
+    The Oro framework extends Symfony with:
+
+    - Autoregistration of bundles and configuration files
+    - ACL-based security system
+    - Entity extension system
+    - System configuration management
+    - Message queue integration
+    - WebSocket support
+    - Cron job scheduling
+  </Accordion>
+  <Accordion title="Bundle-less Structure">
+    Starting from recent versions, Oro supports a bundle-less application structure that allows placing code outside of bundles:
+
+    - Application-level migrations and fixtures
+    - Entities without bundle wrappers
+    - Controllers and views placed directly in application directories
+    - Configuration files for search, navigation, workflows, and more
+  </Accordion>
+  <Accordion title="Differences from Standard Symfony">
+    Oro applications differ from standard Symfony applications in several ways:
+
+    - **Application Kernel** — customized to support Oro bundle autoloading
+    - **Routing Configuration** — uses `oro_routing` bundle for route management
+    - **Access Control Lists** — extended ACL system with entity-level permissions
+    - **Extension Management** — managed via the Oro Extensions Store
+  </Accordion>
+</AccordionGroup>

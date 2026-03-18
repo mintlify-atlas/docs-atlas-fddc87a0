@@ -1,0 +1,101 @@
+---
+title: "Development Environment"
+description: "Set up a local development environment for OroPlatform-based application customization tasks."
+---
+
+Follow the steps below to set up the development environment for Oro application customization tasks.
+
+## Hardware and OS Requirements
+
+Before you begin, ensure your machine meets the following requirements:
+
+- **Operating System**: The recommended OS is Oracle Linux. However, you can also use any Linux distribution, Mac OS X, or Windows with WSL2.
+- **Disk Drive**: A solid-state drive (SSD) is strongly recommended. Oro applications use many files (vendors, cache), and an SSD speeds up everyday development operations significantly.
+- **RAM**: 8GB of available RAM is recommended for most development operations (e.g., upgrading or updating Composer dependencies). 2GB is usually enough to just run the application.
+
+## Prepare Development Tools
+
+<Steps>
+  <Step title="Install Git">
+    Install [Git](https://git-scm.com/book/en/v2/Getting-Started-Installing-Git) for source code management.
+  </Step>
+  <Step title="Install PHPStorm (recommended)">
+    [Install PHPStorm](https://www.jetbrains.com/help/phpstorm/install-and-set-up-product.html) as the recommended IDE.
+
+    <Note>
+      PHPStorm is recommended but not required. If you use a different IDE, skip the PHPStorm configuration steps.
+    </Note>
+  </Step>
+  <Step title="Configure PHPStorm">
+    - Install the [Symfony plugin](https://plugins.jetbrains.com/plugin/7219-symfony-plugin) and [Oro plugin](https://plugins.jetbrains.com/plugin/8449-oro-phpstorm-plugin)
+    - Exclude `var/cache` and `public/bundles` directories to avoid class duplication
+    - Enable PHP Code Sniffer (use PSR2 or Symfony2 code standards)
+    - Enable PHP Mess Detector with Cyclomatic complexity limit of 15 and NPath complexity limit of 200
+    - Configure xDebug integration
+    - Configure PhpUnit integration
+  </Step>
+</Steps>
+
+## Create a Custom Application
+
+<Steps>
+  <Step title="Fork the Oro application repository">
+    Fork the Oro application repository on GitHub. Make sure to configure the original repository as `upstream` so you can pull fixes and improvements.
+  </Step>
+  <Step title="Update application metadata (optional)">
+    - Update `README.md` to describe your application
+    - Update the package name in `composer.json`
+  </Step>
+</Steps>
+
+<Warning>
+  Per the Oro PHP Application structure, place your code only in the following locations:
+
+  - `src/` — main folder for customization code
+  - `templates/` — template files
+  - `config/` — configuration files
+  - `translations/` — translation files
+</Warning>
+
+## Set Up the Application Environment
+
+The recommended approach is to use **Docker and Symfony Server**.
+
+<Tabs>
+  <Tab title="Mac OS X">
+    Follow the [Mac OS X setup guide](/backend/setup/dev-environment) to configure Docker and Symfony Server on macOS.
+  </Tab>
+  <Tab title="Ubuntu">
+    Follow the [Ubuntu 24.04 LTS setup guide](/backend/setup/dev-environment) to configure Docker and Symfony Server on Ubuntu.
+  </Tab>
+  <Tab title="Windows (WSL2)">
+    Follow the [Windows Subsystem for Linux (WSL2) setup guide](/backend/setup/dev-environment) to configure Docker and Symfony Server on Windows.
+  </Tab>
+</Tabs>
+
+Alternatively, you can use [Docker images and stacks for OroPlatform](https://github.com/kiboko-labs/kloud) by the Kiboko team for a fully dockerized environment.
+
+### Verify Requirements
+
+To check that the environment meets the application requirements, run:
+
+```bash
+php bin/console oro:check-requirements
+```
+
+Increase verbosity to see warnings and informational messages:
+
+```bash
+php bin/console oro:check-requirements -v
+php bin/console oro:check-requirements -vv
+```
+
+The command returns `0` if all requirements are met and `1` if some requirements are not fulfilled.
+
+## Create a Custom Bundle
+
+All OroPlatform-based applications require that application code is organized in bundles. Create your own bundle for custom code by following the [Create a New Bundle](/backend/extension) guide.
+
+<Note>
+  The `priority` parameter of your bundle should be greater than `210` to ensure it loads after all Oro application bundles, allowing you to override their configuration files.
+</Note>

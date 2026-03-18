@@ -1,0 +1,143 @@
+---
+title: "Installation"
+description: "Install Oro applications via the command-line interface with a pre-configured environment."
+---
+
+This guide provides details on how to install Oro applications via the command-line interface, assuming the necessary environment is already installed.
+
+<Info>
+  For environment installation guidelines, see [Development Environment](/backend/setup/dev-environment).
+</Info>
+
+## Get Application Source Code
+
+Create your new Oro application project with Composer by running one of the commands below, depending on the base application you want to install:
+
+```bash
+# OroCommerce Community Edition
+composer create-project oro/commerce-crm-application my_project_name 6.0.3 -n
+
+# OroCommerce Enterprise Edition
+composer create-project oro/commerce-crm-enterprise-application my_project_name 6.0.3 --repository=https://packagist.oroinc.com -n
+
+# OroCRM Community Edition
+composer create-project oro/crm-application my_project_name 6.0.3 -n
+
+# OroPlatform Community Edition
+composer create-project oro/platform-application my_project_name 6.0.3 -n
+
+# OroCommerce Community Edition for Germany
+composer create-project oro/commerce-crm-application-de my_project_name 6.0.3 -n
+```
+
+<Tip>
+  Replace `6.0.3` with the version you want to download.
+</Tip>
+
+This command creates a new directory called `my_project_name/`. The absolute path to this directory is referred to as `<application-root-folder>` throughout this guide.
+
+## Configure WebSocket Parameters
+
+If you use HTTP mode, keep the default values for WebSocket-related parameters.
+
+If you use HTTPS mode, set the following environment variables:
+
+```bash
+ORO_WEBSOCKET_SERVER_DSN=//0.0.0.0:8080
+ORO_WEBSOCKET_FRONTEND_DSN=//*:443/ws
+ORO_WEBSOCKET_BACKEND_DSN=tcp://127.0.0.1:8080
+```
+
+## Install the Application
+
+<Steps>
+  <Step title="Run the installer">
+    ```bash
+    php bin/console oro:install --env=prod --timeout=2000
+    ```
+
+    Follow the on-screen instructions in the console. You will be prompted to choose installation with or without demo data.
+
+    <Note>
+      To install demo data later, run:
+      ```bash
+      php bin/console oro:migration:data:load --fixtures-type=demo --env=prod
+      ```
+    </Note>
+  </Step>
+  <Step title="Set file permissions">
+    The following directories must be writable by both the web server and the command line user:
+
+    - `var/sessions`
+    - `var/cache`
+    - `var/data`
+    - `var/logs`
+    - `public/media`
+    - `public/js`
+
+    If your OS supports `setfacl`, use this script:
+
+    ```bash
+    HTTPDUSER=$(ps axo user,comm | grep -E '[a]pache|[h]ttpd|[_]www|[w]ww-data|[n]ginx' | grep -v root | head -1 | cut -d\  -f1)
+
+    sudo setfacl -dR -m u:"$HTTPDUSER":rwX -m u:$(whoami):rwX var/{sessions,cache,data,logs}
+    sudo setfacl -R -m u:"$HTTPDUSER":rwX -m u:$(whoami):rwX var/{sessions,cache,data,logs}
+
+    sudo setfacl -dR -m u:"$HTTPDUSER":rwX -m u:$(whoami):rwX public/{media,js}
+    sudo setfacl -R -m u:"$HTTPDUSER":rwX -m u:$(whoami):rwX public/{media,js}
+    ```
+  </Step>
+  <Step title="Schedule periodic command execution">
+    Add the following line to your crontab to run `oro:cron` every minute:
+
+    ```bash
+    */1 * * * * php <application-root-folder>/bin/console oro:cron --env=prod > /dev/null
+    ```
+  </Step>
+  <Step title="Configure background processes">
+    Two background processes are required:
+
+    - **Message queue consumer** — performs resource-consuming tasks in the background
+    - **Web socket server** — manages real-time messages between the application server and the user's browser
+
+    Configure Supervisord by adding the following to `/etc/supervisord.conf`:
+
+    ```ini
+    [program:oro_web_socket]
+    command=php ./bin/console gos:websocket:server --env=prod
+    numprocs=1
+    autostart=true
+    autorestart=true
+    directory=<application-root-folder>
+    user=<web-server-user>
+    redirect_stderr=true
+
+    [program:oro_message_consumer]
+    command=php ./bin/console oro:message-queue:consume --env=prod
+    process_name=%(program_name)s_%(process_num)02d
+    numprocs=5
+    autostart=true
+    autorestart=true
+    directory=<application-root-folder>
+    user=<web-server-user>
+    redirect_stderr=true
+    ```
+
+    Then restart Supervisord:
+
+    ```bash
+    systemctl restart supervisord
+    ```
+  </Step>
+</Steps>
+
+## What's Next
+
+<CardGroup cols={2}>
+  <Card title="Upgrade" icon="arrow-up" href="/backend/setup/upgrade-to-new-version">
+    Learn how to upgrade your Oro application to the next version.
+  </Card>
+  <Card title="Dev Environment" icon="laptop-code" href="/backend/setup/dev-environment">
+    Explore more dev environment configuration options.
+  </Card>
+</CardGroup>

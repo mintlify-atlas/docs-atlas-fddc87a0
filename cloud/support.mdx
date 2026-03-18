@@ -1,0 +1,123 @@
+---
+title: Support
+description: OroCloud customer support — how to create requests, request priorities, statuses, and the deployment configuration checklist.
+---
+
+OroCloud's customer support is available for Oro authorized partners and Enterprise Edition customers.
+
+## Support desk
+
+A customer support desk is available 24x7x365 for ticket submission and ticket-related communication.
+
+<Note>
+Please find the link to the Oro Inc. support desk in your Welcome to Oro Enterprise email.
+</Note>
+
+**Working hours:** Monday–Friday, 09:00–17:00 EEST
+
+**Initial response times:**
+
+- P1 issues: within **4 hours**
+- P2–P4 issues: within **24 business hours**
+
+## Creating and managing support requests
+
+<Steps>
+  <Step title="Go to the support desk">
+    Proceed to the Oro Inc. support desk using the link in your Welcome to Oro Enterprise email.
+  </Step>
+  <Step title="Log in or register">
+    Log into your existing account or register a new one.
+  </Step>
+  <Step title="Select a category">
+    Click on the category that fits your issue:
+
+    - Technical Request
+    - Bug
+    - Data Migration
+    - New Environment Request
+    - Access Request
+    - Security Issue/Incident
+    - Consulting Business Request
+  </Step>
+  <Step title="Provide details">
+    Provide your license key and company name, and describe your request in the summary and description fields. Attach any files that may help with issue resolution (e.g., log files, screenshots).
+  </Step>
+  <Step title="Submit the request">
+    Click **Create** to finalize the support request.
+  </Step>
+</Steps>
+
+### Comment on your request
+
+Access any of your created requests via the **Requests** menu on the top right of the support portal. Select either **Created by me** or **All** to browse your tickets. Click any ticket to expand its details, where you can add comments, attach files, and review responses.
+
+### Share requests in your organization
+
+To keep multiple people informed of support requests, ask Oro support to create an Organization group and include the accounts that should have shared access. Once the group is created, ticket creators can specify whether a request should stay **private** or be **shared with the group**.
+
+### Mark a ticket as resolved
+
+Once the support team has provided a solution, mark the ticket as resolved by clicking the **Resolved** link on the top right of the ticket details.
+
+## Support request priorities
+
+| Priority | Description |
+|----------|-------------|
+| **P1** | Complete unavailability of the production application or inability to use mission-critical functionality. No workarounds exist. Examples: application down, data loss or corruption. |
+| **P2** | Serious problem where a major feature or function has failed. Application is functioning but in severely reduced capacity, or there is significant impact to business operations. |
+| **P3** | Medium-to-low impact problem involving partial or non-critical loss of functionality. Impairs some operations but allows continued functioning. |
+| **P4** | General use questions, cosmetic issues, and documentation-related questions. Application works without functional limitation. |
+| **ER** | Enhancement Request — recommendation for future product enhancement or addition of official support for unsupported features. |
+
+## Support request statuses
+
+| Status | Description |
+|--------|-------------|
+| **Waiting for triage** | New ticket that just entered the queue |
+| **Request acknowledged** | Ticket acknowledged by the support team, waiting for resource assignment |
+| **In progress** | Investigation and solution is currently being worked on |
+| **Waiting for customer** | Requires additional information from your side (access, specific questions, etc.) |
+| **Resolved** | Problem or question has been resolved and confirmed, or no feedback received after several follow-ups |
+| **Reopened** | Ticket reopened due to additional questions or issues discovered |
+
+## Deployment and configuration checklist
+
+The following table lists typical activities required before going live with your OroCommerce solution. These activities are covered by the Oro support team. Submit a support request for each activity required for your project.
+
+| Task | Description | Info required from customer | Delivery estimate |
+|------|-------------|---------------------------|-------------------|
+| **Environment deployment (UAT, STAG, PROD)** | Deployment of an OroCloud environment | Country of origin, environment type, preferred domain, company name, license key, app version, custom repository SSH URL, tag/branch/commit, admin contact | 3–5 days |
+| **Basic authentication configuration** | Configure user access credentials | — | 1–2 days |
+| **Sub-domain configuration** | Configure sub-domains for your OroCloud root domain | List of sub-domains to configure | 1–2 days |
+| **SSH access** | Enable SSH console access to your environment | User first/last name, email, company | 1–2 days |
+| **SFTP setup** | SFTP access to your OroCloud environment | Preferred login(s), IPs to whitelist | 1–2 days |
+| **Back-office URL configuration** | URL configuration for OroCommerce back-office | Required backend URL | 1–2 days |
+| **Database migration** | Migrate your PostgreSQL database to OroCloud | PostgreSQL database (codebase must match database structure) | 2–4 days |
+| **Non-OOTB software installation** | Installation of third-party software not included in OroCommerce | Business case describing how the software will interact with OroCommerce | Requires investigation |
+| **Email domain whitelisting** | Whitelist trusted email domains (staging only) | List of approved email domains | 1–2 days |
+| **SSL certificate** | Provision SSL certificate for your domain | Depends on the selected option (see [Domain Name and SSL](/cloud/onboarding/domain-name-ssl)) | 2–3 days |
+| **DNS configuration** | Configure DNS to point your domain to your IP | — | 2–3 days |
+| **Application logs access** | Grant access to application logs | User first/last name, email, company | 1–2 days |
+| **Message queue configuration** | Configure message queues for optimal performance | Queue configuration preferences | 1–2 days |
+| **Resources configuration** | Configure application resources based on estimated data volume | Expected data volume, number of consumers and queues | Requires investigation |
+| **Availability-check monitoring** | Grant access to continuous system health-check | — | 1 day |
+
+## Contacting support before launch
+
+The Oro support team must be aware of an expected launch to enable monitoring and proactively resolve any potential issues.
+
+<Warning>
+Cloud customers must submit a support request **no later than 2 weeks before** the desired launch date.
+</Warning>
+
+Provide the following environment sizing metrics:
+
+- Expected average and maximum concurrent or daily users
+- Expected data size:
+  - Organizations, websites, products, product attributes, categories, web catalog
+- Expected size of media files (images, attachments, etc.)
+- Key integration flows:
+  - Type, frequency, and data size
+
+This data enables the support team to size the environment and prepare it to support the expected application load.

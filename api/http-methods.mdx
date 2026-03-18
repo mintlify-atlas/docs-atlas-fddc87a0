@@ -1,0 +1,81 @@
+---
+title: "HTTP Methods"
+description: "Available HTTP methods in the Oro REST API, their CRUD mapping, idempotency, and safety properties."
+---
+
+The primary HTTP methods used in the Oro REST API are POST, GET, PATCH, and DELETE, corresponding to create, read, update, and delete (CRUD) operations.
+
+## Methods by resource type
+
+| HTTP Method | CRUD operation | Entire Collection (e.g. `/users`) | Specific Item (e.g. `/users/{id}`) |
+|---|---|---|---|
+| GET | Read | 200 (OK), list of entities. Use pagination, sorting and filtering to navigate large lists. | 200 (OK), single entity. 404 (Not Found) if ID not found or invalid. |
+| POST | Create | 201 (Created). Response contains the new resource including its assigned ID. | Not applicable |
+| PATCH | Update | [Batch API](/api/batch-api) | 200 (OK) or 204 (No Content). 404 (Not Found) if ID not found or invalid. |
+| DELETE | Delete | 204 (No Content). 400 (Bad Request) if no filter is specified. | 204 (No Content). 404 (Not Found) if ID not found or invalid. |
+| PUT | Create/Replace | Not implemented | Not implemented |
+
+## Idempotency and safety
+
+HTTP methods can be classified by two properties:
+
+- **Safe** methods do not modify resources. GET and HEAD are safe.
+- **Idempotent** methods produce the same result regardless of how many times they are called.
+
+For more details, see [RFC 7231: Common Method Properties](https://tools.ietf.org/html/rfc7231#section-4.2).
+
+| HTTP Method | Idempotent | Safe |
+|---|---|---|
+| OPTIONS | yes | yes |
+| GET | yes | yes |
+| HEAD | yes | yes |
+| PUT | yes | no |
+| POST | no | no |
+| DELETE | yes | no |
+| PATCH | no | no |
+
+## GET
+
+The GET method reads (retrieves) a representation of a resource. On success, it returns a JSON body and a `200 OK` status code. On error it returns `404 Not Found` or `400 Bad Request`.
+
+<Note>
+  GET requests are read-only. They will not modify data. Calling a GET request once has the same effect as calling it ten times.
+</Note>
+
+## POST
+
+POST creates a new resource. On successful creation, the API returns status code `201 Created` with the newly created resource in the response body.
+
+<Warning>
+  POST is not idempotent. Two identical POST requests will likely result in two separate resources with the same data but different identifiers.
+</Warning>
+
+<Note>
+  You can create both primary and related API resources in a single POST request. See [Creating and Updating Related Resources](/api/create-update-related-resources).
+</Note>
+
+<Note>
+  For some resources, a POST request can create or update a resource in a single call. See [Upsert Operation](/api/upsert-operation).
+</Note>
+
+## PATCH
+
+PATCH modifies an existing resource. The request body only needs to contain the fields to change, not the entire resource.
+
+<Warning>
+  PATCH is not idempotent. Clients should use conditional requests (e.g., GET a resource first, confirm it has not changed, then apply PATCH) to avoid conflicts from concurrent modifications.
+</Warning>
+
+<Note>
+  See [Creating and Updating Related Resources](/api/create-update-related-resources) for details on updating related resources in a single PATCH request.
+</Note>
+
+## DELETE
+
+DELETE removes a resource identified by its ID or by filters.
+
+On successful deletion, the API returns status `204 No Content` with no response body.
+
+<Warning>
+  Once a resource is deleted, it is gone. Subsequent DELETE calls for the same resource will typically return `404 Not Found`.
+</Warning>

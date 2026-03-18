@@ -1,0 +1,120 @@
+---
+title: "Automated Tests"
+description: "Write and run unit, functional, integration, and end-to-end tests for Oro applications."
+---
+
+Oro applications come with many configurable features, and automated testing ensures they work correctly regardless of configuration. From the project start, Oro developers write unit and functional tests to verify the application's architecture and programming APIs, and Behat BDD tests to verify user-facing behavior.
+
+## Test Types
+
+<CardGroup cols={2}>
+  <Card title="End-to-End Tests" icon="browser" href="/backend/automated-tests">
+    Browser-based tests using Behat that simulate real user behavior through the UI.
+  </Card>
+  <Card title="Integration Tests" icon="puzzle-piece" href="/backend/automated-tests">
+    Behat-based tests that verify integration between system components.
+  </Card>
+  <Card title="Functional Tests" icon="code" href="/backend/automated-tests">
+    PHPUnit-based functional tests that test the full request/response cycle.
+  </Card>
+  <Card title="k6 Performance Tests" icon="gauge-high" href="/backend/automated-tests">
+    Load and performance tests using k6 to measure application performance under load.
+  </Card>
+  <Card title="Debug Behat Tests" icon="bug" href="/backend/automated-tests">
+    Techniques and tools for debugging failing Behat tests.
+  </Card>
+</CardGroup>
+
+## Behat Tests (End-to-End and Integration)
+
+Oro uses the [Behat](https://behat.org) Behavior-Driven Development (BDD) framework for end-to-end testing. Behat:
+
+- Behaves like an actual user
+- Runs tests in a real web browser
+- Uses Gherkin language (business-readable, domain-specific)
+
+### Example Behat Feature
+
+```gherkin
+Feature: Product management
+  In order to manage products
+  As an administrator
+  I need to be able to create and edit products
+
+  Scenario: Create a product
+    Given I login as administrator
+    And I go to Products/ Products
+    When I click "Create Product"
+    And I fill in "SKU" with "TEST-001"
+    And I fill in "Name" with "Test Product"
+    And I save and close form
+    Then I should see "Product has been saved" flash message
+```
+
+## Functional Tests
+
+Functional tests in Oro use PHPUnit and test the application through its controllers and services:
+
+```php
+namespace Acme\Bundle\DemoBundle\Tests\Functional;
+
+use Oro\Bundle\TestFrameworkBundle\Test\WebTestCase;
+
+class ProductControllerTest extends WebTestCase
+{
+    protected function setUp(): void
+    {
+        $this->initClient(
+            [],
+            $this->generateBasicAuthHeader()
+        );
+    }
+
+    public function testIndex(): void
+    {
+        $this->client->request('GET', $this->getUrl('acme_demo_product_index'));
+        $result = $this->client->getResponse();
+        $this->assertHtmlResponseStatusCodeEquals($result, 200);
+    }
+}
+```
+
+## Running Tests
+
+<Tabs>
+  <Tab title="PHPUnit">
+    Run functional and unit tests:
+
+    ```bash
+    # Run all tests
+    php bin/phpunit
+
+    # Run a specific test file
+    php bin/phpunit path/to/TestFile.php
+
+    # Run tests for a specific bundle
+    php bin/phpunit src/Acme/Bundle/DemoBundle/Tests/
+    ```
+  </Tab>
+  <Tab title="Behat">
+    Run Behat tests:
+
+    ```bash
+    # Run all Behat tests
+    php bin/behat
+
+    # Run a specific feature
+    php bin/behat src/Acme/Bundle/DemoBundle/Tests/Behat/Features/product.feature
+
+    # Run with a specific profile
+    php bin/behat --profile=first_run
+    ```
+  </Tab>
+  <Tab title="k6">
+    Run k6 performance tests:
+
+    ```bash
+    k6 run path/to/performance-test.js
+    ```
+  </Tab>
+</Tabs>

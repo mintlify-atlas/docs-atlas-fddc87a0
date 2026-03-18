@@ -1,0 +1,229 @@
+---
+title: JavaScript Architecture
+description: Client-side architecture of Oro applications built on Chaplin and Backbone.js, covering the application lifecycle, page components, app modules, and naming conventions.
+---
+
+The client-side architecture of Oro applications is built on [Chaplin](http://chaplinjs.org/) — a JavaScript web application architecture based on [Backbone.js](http://backbonejs.org/).
+
+Backbone provides minimal structure above simple routing, models, views, and their binding. Chaplin addresses its limitations by providing a lightweight but flexible structure that leverages well-proven design patterns and best practices.
+
+Because Oro distributes functionality of some pages over multiple bundles (several bundles can extend a page with their own functionality), the Chaplin approach has been extended to support this architecture.
+
+## Technology stack
+
+Libraries used on the client side:
+
+- jQuery + jQuery-UI
+- Bootstrap
+- Backbone + Underscore
+- Chaplin
+
+Most of these libraries are placed in OroUIBundle and defined as modules in the JS config with short module IDs. For example, the module ID is `jquery` rather than `oroui/lib/jquery`.
+
+## Application
+
+The application is initialized by the `oroui/js/app` module — the entry point of the webpack build. This module exports an instance of the application (an extension of `Chaplin.Application`) and depends on:
+
+- `oroui/js/app/application` — the Application class
+- `oroui/js/app/routes` — collection of routers
+- Configuration of `oroui/js/app`
+- Optional app modules
+
+### Routes
+
+The routes module (`oroui/js/app/routes`) is an array with a single route that matches any URL and refers to the `index` method of `controllers/page-controller`:
+
+```yaml
+[
+    ['*pathname', 'page#index']
+]
+```
+
+### Application configuration
+
+Macros from `@OroAsset/Asset.html.twig` are used to pass options to the application constructor. The configuration is placed in `@OroUI/js_modules_config.html.twig`:
+
+```twig
+{% import '@OroAsset/Asset.html.twig' as Asset %}
+{{ Asset.js_modules_config({
+    'oroui/js/app': {
+        baseUrl: app.request.getSchemeAndHttpHost(),
+        headerId: oro_hash_navigation_header(),
+        userName: app.user ? app.user.username : null,
+        root: app.request.getBaseURL() ~ '\/',
+        publicPath: asset('build/')|split('?', 2)[0],
+        startRouteName: app.request.attributes.get('_master_request_route'),
+        debug: app.debug ? true : false,
+        skipRouting: '[data-nohash=true], .no-hash',
+        controllerPath: 'controllers/',
+        controllerSuffix: '-controller',
+        trailing: null
+    }
+}) }}
+```
+
+This configuration is placed in a Twig template to allow access to backend variables at runtime.
+
+## Naming conventions
+
+File structures and naming conventions follow Backbone development best practices:
+
+```text
+Acme/Bundle/DemoBundle/Resources/public
+├── css
+│   └── style.css
+├── templates             # frontend templates
+│   ├── projects
+│   │   ├── project-item.html
+│   │   └── projects-list.html
+│   └── users
+│       ├── user-item.html
+│       └── users-list.html
+├── js
+│   ├── app               # code that fully supports Chaplin architecture
+│   │   ├── components
+│   │   │   ├── view-component.js
+│   │   │   └── widget-component.js
+│   │   ├── controllers
+│   │   │   └── page-controller.js
+│   │   ├── models
+│   │   │   └── projects
+│   │   │       ├── project-model.js
+│   │   │       └── projects-collection.js
+│   │   ├── modules
+│   │   │   ├── layout-module.js
+│   │   │   └── views-module.js
+│   │   └── views
+│   │       └── projects
+│   │           ├── project-item-view.js
+│   │           └── projects-view.js
+│   ├── app.js
+│   └── tools.js
+└── lib                   # third-party libraries
+    ├── jquery
+    └── backbone
+```
+
+Key conventions:
+
+- Modules that fully support Chaplin architecture are placed in the `app` folder.
+- The `app` directory contains five subdirectories: `components`, `controllers`, `models`, `modules`, and `views`.
+- Each file name ends with a suffix corresponding to its type: `-view.js`, `-model.js`, `-component.js`.
+- File and folder names use only lowercase alphabetic symbols with `-` as the word separator.
+- Outside the `app` folder, utility code or other architectural solutions (e.g., jQuery-UI widgets) are placed.
+
+## Application lifecycle
+
+Chaplin extends Backbone by introducing missing parts (such as a controller) and providing a solid lifecycle for application components.
+
+A controller and all of its models and views exist only between navigation actions. Once the route changes, the active controller is disposed along with all its nested views and related models. A new controller is created for the current route, with new views and models. This limited lifecycle solves memory leak issues.
+
+Other components — the `application`, `router`, `dispatcher`, `layout`, and `composer` — exist throughout the navigation.
+
+In OroPlatform, a page's content is defined by one bundle and may be extended by many others. Since there is no single place to define a client-side controller, a common controller handles all pages ([PageController](#page-controller)) along with numerous small controllers ([PageComponent](#page-component)) defined in the HTML for specific feature implementations.
+
+## JS templates (Underscore.js)
+
+For front-rendered templates, Oro applications use Underscore.js templates. JS templates belong to specific JS components defined as JS modules and can be overridden the same way as any other JS modules.
+
+## Page layout view
+
+Chaplin introduces `Chaplin.Layout` — the top-level application view — initialized for the `body` element and kept in memory even when the active controller changes. Oro extends this with `PageLayoutView`, which:
+
+- Handles clicks on application-internal links.
+- Collects form data and prepares navigation options for AJAX POST requests.
+- Implements the `ComponentContainer` interface and initializes top-level Page Components defined in the page's HTML.
+
+This enables the creation of **global views** that are kept in memory alongside `PageLayoutView` even when the active controller changes.
+
+## Page controller
+
+The route module contains a single route mask that always leads to `PageController::index`:
+
+```javascript
+module.exports = [
+    ['*pathname', 'page#index']
+];
+```
+
+The same controller constructor is disposed and created for each navigation action, existing in different life cycles of the application. `PageController` loads page content over `PageModel` and sends a series of system events:
+
+- `page:beforeChange`
+- `page:request`
+- `page:update`
+- `page:afterChange`
+
+These events are handled by global views. `PageContentView` listens to `page:update` and updates the page content area with HTML from `PageModel`.
+
+## Page component
+
+Because page functionality depends on its content (generated by multiple bundles), a single controller cannot be responsible for all of it. **Page Components** are multiple controllers — each responsible for certain functionality and related to a specific part of the HTML.
+
+A Page Component is functionally similar to a Chaplin Controller, but with a different flow:
+
+- A **Controller** represents one screen and is created when the page URL changes.
+- A **Page Component** represents part of the page with certain functionality and is created during page processing, based on settings declared in the HTML.
+
+To define a Page Component for a block, specify these data attributes on the HTML node:
+
+```html
+{% set options  = {
+    metadata: metaData,
+    data: data
+} %}
+<div data-page-component-module="mybundle/js/app/components/grid-component"
+     data-page-component-options="{{ options|json_encode }}"></div>
+```
+
+For more details, see the [Page Component](/frontend/javascript/page-component) documentation.
+
+## App module
+
+App Modules are atomic parts of the general application responsible for:
+
+- Registering handlers in `mediator` (see [Chaplin.mediator](http://docs.chaplinjs.org/chaplin.mediator.html))
+- Subscribing to mediator events
+- Performing preliminary actions before the application instance is created
+
+App modules export nothing. They are callback functions executed before the application launches, making the whole application modular.
+
+Declare App Modules in `jsmodules.yml`:
+
+```yaml
+app-modules:
+    - oroui/js/app/modules/messenger-module
+```
+
+### Example
+
+`oroui/js/app/modules/messenger-module` declares handlers for the messenger in `mediator`:
+
+```javascript
+import mediator from 'oroui/js/mediator';
+import messenger from 'oroui/js/messenger';
+
+mediator.setHandler('showMessage',
+    messenger.notificationMessage, messenger);
+mediator.setHandler('showFlashMessage',
+    messenger.notificationFlashMessage, messenger);
+```
+
+This guarantees all handlers are declared before they are used. Any component or view in the Chaplin lifecycle can then execute them:
+
+```javascript
+mediator.execute('showMessage', 'success', 'Record is saved');
+```
+
+## Related topics
+
+<CardGroup cols={2}>
+  <Card title="JavaScript Modularity" icon="package" href="/frontend/javascript/javascript-modularity">
+    ES6, AMD, and CommonJS module patterns used in Oro applications.
+  </Card>
+  <Card title="Page Component" icon="component" href="/frontend/javascript/page-component">
+    In-depth documentation on Page Components and their lifecycle.
+  </Card>
+  <Card title="Framework Integration" icon="puzzle" href="/frontend/javascript/frameworks-integration/index">
+    Integrate Vue 3 or React into your Oro application.
+  </Card>
+</CardGroup>

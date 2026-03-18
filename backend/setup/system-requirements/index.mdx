@@ -1,0 +1,92 @@
+---
+title: "System Requirements"
+description: "Server and client-side software requirements for running OroCommerce applications in development and production environments."
+---
+
+OroCommerce is a web application that runs on a server. Users interact with the application via a web browser on any computer or mobile device that has access to the internet or the network where the server is hosted.
+
+## Server-side Requirements
+
+### Resources
+
+Resources configuration depends on the data size and number of active users and integrations. A typical setup can be done on a single server with a minimum of 2 CPU cores, 2GB RAM, and a fast hard drive (SSD is recommended). The application can scale to multiple servers and a separate database server based on expected load.
+
+### Operating Systems
+
+Linux distributions (RedHat, Ubuntu, Debian, Oracle Linux) are recommended for the production setup. Windows 7 and above and Mac OS X can be used for the development environment.
+
+### Software
+
+Oro applications are compatible with most web servers with PHP support, but the following configuration is recommended:
+
+| Component | Requirement |
+|-----------|-------------|
+| **Web Server** | Apache 2.2.x or 2.4.x, or Nginx (latest mainline or stable version) |
+| **PHP** | PHP >= 8.4, PHP CLI (same version as for the web server) |
+| **Database** | PostgreSQL >= 16.1 |
+| **Process Control** | Supervisor or alternative |
+| **Assets** | Node.js >= 22, NPM > 10 |
+
+### PHP Settings
+
+The following changes to the default PHP configuration should be made in `php.ini` for both the web server and CLI:
+
+- `date.timezone` must be set
+- `detect_unicode` must be disabled
+- `memory_limit` should be 1GB or above
+
+If xdebug is installed (not recommended in production):
+
+- `xdebug.scream` must be disabled
+- `xdebug.show_exception_trace` must be disabled
+- `xdebug.max_nesting_level` above 100
+
+### Required PHP Extensions
+
+```
+ctype, curl, fileinfo, gd, intl (ICU library 4.4+), json, mbstring,
+sodium, openssl, pgsql, pcre, simplexml, tokenizer, xml, zip,
+imap, soap, bcmath, ldap, mongodb (for OroGridFSConfigBundle)
+```
+
+<Note>
+  It is recommended to disable the `phar` PHP extension to reduce the risk of PHP unserialization vulnerability.
+</Note>
+
+### PostgreSQL Configuration
+
+The PostgreSQL `uuid-ossp` extension should be loaded for proper Doctrine GUID type handling. Connect to the database server and run:
+
+```sql
+CREATE EXTENSION "uuid-ossp";
+```
+
+## Enterprise Edition Requirements
+
+The Enterprise Edition is built to support better scale and performance. It supports additional software configurations:
+
+| Component | Requirement |
+|-----------|-------------|
+| **Database** | PostgreSQL / EnterpriseDB >= 16.1 |
+| **Search Index** | Elasticsearch >= 8.4.1, < 9.0 |
+| **Job Queue** | RabbitMQ 3.12.x |
+
+## Optional Recommendations
+
+- **Tidy PHP extension** — ensures HTML is correctly converted to text representation
+- **Redis 7.2.x** — for more efficient application caching
+- **pngquant** and **jpegoptim** — for image size optimization in storage
+- **Gotenberg >= 8.5.x** — for PDF generation (install the latest version for frequent Chromium updates)
+
+## Client-side Requirements
+
+Oro applications can be used with most graphical browsers on any operating system. Recommended and supported browsers are:
+
+- Mozilla Firefox (latest)
+- Google Chrome (latest)
+- Microsoft Edge (latest)
+- Safari (latest)
+
+<Note>
+  Cookies and JavaScript must be enabled in the browser.
+</Note>

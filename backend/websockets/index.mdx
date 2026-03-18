@@ -1,0 +1,77 @@
+---
+title: "WebSocket Notifications"
+description: "Implement real-time server-to-client notifications using WebSocket and WAMP protocol in Oro applications."
+---
+
+WebSockets is a full-duplex communication protocol for real-time messaging between a server and clients through persistent connections. The main purpose of WebSockets in Oro applications is to provide real-time notifications about server events without requiring the client to repeatedly poll the server.
+
+## Use Cases
+
+Common scenarios where WebSocket notifications are useful:
+
+- Notifying users when another user is editing the same document simultaneously
+- Real-time charts of stock prices or exchange rates on financial portals
+- Real-time instant messaging without page refreshes
+
+## Architecture
+
+Oro applications use the **Web Application Message Protocol (WAMP)**, a WebSocket subprotocol for loosely coupled component communication. WAMP has two main patterns:
+
+- **RPC (Remote Procedure Call)** — call functions remotely via WebSocket
+- **PubSub (Publish/Subscribe)** — publishers send messages to topics; subscribed clients receive them
+
+All WebSocket functionality is provided by `OroSyncBundle`, which is part of OroPlatform and available in all Oro applications.
+
+<Note>
+  WebSocket functionality is available only in the Oro application admin UI, which guarantees authentication of all clients subscribing to topic messages.
+</Note>
+
+## Getting Started
+
+Before using WebSockets, you need to set up and configure the WebSocket server.
+
+### Built-in Features
+
+`OroSyncBundle` includes WebSocket-based functionality for:
+
+1. **Content outdated notifications** — flash notifications informing users about outdated content when multiple users edit the same record
+2. **Maintenance mode notifications** — flash notifications sent to all site visitors when maintenance mode is activated via the CLI
+
+## Custom WebSocket Topics
+
+To create your own WebSocket topics for custom functionality:
+
+<CardGroup cols={2}>
+  <Card title="Create a Topic and Handler" icon="plus" href="/backend/websockets">
+    Define a new WebSocket topic and implement a handler to process messages published to it.
+  </Card>
+  <Card title="Publish to Existing Topics" icon="paper-plane" href="/backend/websockets">
+    Publish messages to existing WebSocket topics from your application code.
+  </Card>
+</CardGroup>
+
+## WAMP Configuration
+
+WebSocket connection parameters are controlled by environment variables:
+
+```bash
+# For HTTP mode (default values)
+ORO_WEBSOCKET_SERVER_DSN=//0.0.0.0:8080
+ORO_WEBSOCKET_FRONTEND_DSN=//*:80/ws
+ORO_WEBSOCKET_BACKEND_DSN=tcp://127.0.0.1:8080
+
+# For HTTPS mode
+ORO_WEBSOCKET_SERVER_DSN=//0.0.0.0:8080
+ORO_WEBSOCKET_FRONTEND_DSN=//*:443/ws
+ORO_WEBSOCKET_BACKEND_DSN=tcp://127.0.0.1:8080
+```
+
+## Starting the WebSocket Server
+
+Start the WebSocket server with:
+
+```bash
+php bin/console gos:websocket:server --env=prod
+```
+
+For production environments, run this as a supervised background process using Supervisord (see the [Installation guide](/backend/setup/installation)).

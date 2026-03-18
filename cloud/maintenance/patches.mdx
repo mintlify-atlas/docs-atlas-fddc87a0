@@ -1,0 +1,87 @@
+---
+title: Patches
+description: How to apply patches to your OroCloud application — during deployment using Composer Patches or to a running application using orocloud-cli.
+---
+
+## Apply patches during deployment
+
+### Using the Composer Patches plugin
+
+The [Composer Patches plugin](https://github.com/cweagans/composer-patches/blob/1.x/README.md) is the preferred way to apply patches to vendor packages.
+
+<Steps>
+  <Step title="Install the plugin">
+    ```bash
+    composer config --no-plugins allow-plugins.cweagans/composer-patches true
+    composer config extra.composer-exit-on-patch-failure true
+    composer config extra.patches-file composer.patches.json
+    composer require cweagans/composer-patches:~1.0 --no-scripts
+    ```
+  </Step>
+  <Step title="Create the patches file">
+    Create `composer.patches.json` in the project root:
+
+    ```json
+    {
+      "patches": {
+        "oro/platform": {
+          "Oro Platform Readme Comment": "patch/oro/platform/readme_doc_comment.patch"
+        }
+      }
+    }
+    ```
+
+    The `patches` node defines groups by package name. Each item is keyed with a patch description and its path relative to the application root.
+  </Step>
+  <Step title="Create the patch file">
+    Patches must reference the patched file by relative path to the package it belongs to. For example, a patch that adds a comment to the `oro/platform` README:
+
+    ```diff
+    --- README.md
+    +++ README.md
+    @@ -29,3 +29,5 @@
+       * [OroCommerce, OroCRM and OroPlatform Documentation](https://doc.oroinc.com)
+       * [Contributing](https://doc.oroinc.com/community/contribute/)
+       * [Reporting a Security Issue](https://doc.oroinc.com/community/report-issues/security/)
+    +
+    +<!-- This package contains changes made by patches -->
+    ```
+  </Step>
+  <Step title="Test the patches">
+    ```bash
+    rm -rf vendor; composer install -v
+    ```
+  </Step>
+</Steps>
+
+### Using the dedicated patch directory
+
+To apply patches without the Composer Patches plugin, create a `patch` directory in the repository root and place files with the `.patch` extension there. The maintenance agent applies them automatically after code deployment and composer installation.
+
+<Note>
+Use the following command to verify the patch is correct before deploying it to production:
+```bash
+patch -p0 < patch/file.patch
+```
+</Note>
+
+## Apply patches to a deployed application
+
+The maintenance agent supports applying and reverting patches on a running application:
+
+```bash
+orocloud-cli patch:list       # List applied patches
+orocloud-cli patch:view /mnt/ocom/app/persistent_shared/patch/20211016150803/test.patch   # View a patch
+orocloud-cli patch:apply /mnt/maint-data/patch.patch           # DRY-RUN mode
+orocloud-cli patch:apply /mnt/maint-data/patch.patch --force   # Apply patch
+orocloud-cli patch:revert /mnt/ocom/app/persistent_shared/patch/20211016150803/test.patch          # DRY-RUN mode
+orocloud-cli patch:revert /mnt/ocom/app/persistent_shared/patch/20211016150803/test.patch --force  # Revert patch
+```
+
+<Note>
+By default, `patch:apply` and `patch:revert` run in DRY-RUN mode — changes are validated but not applied. Pass `--force` to physically apply or revert.
+</Note>
+
+<Warning>
+Upgrade commands remove patches applied using `patch:apply`. Confirm this interactively or use the `--skip-check-patches` option during upgrade.
+</Warning>

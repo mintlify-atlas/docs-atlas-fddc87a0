@@ -1,0 +1,311 @@
+---
+title: Platform Bundles
+description: Reference documentation for OroPlatform bundles covering core infrastructure including API, entities, security, workflows, messaging, and UI.
+---
+
+OroPlatform offers a wide range of bundles containing the core functionality shared across all Oro applications. These bundles reside in the [oroinc/platform](https://github.com/oroinc/platform) GitHub repository.
+
+## Actions and Activities
+
+<CardGroup cols={2}>
+  <Card title="ActionBundle" icon="zap">
+    Enables user interface action definition and configuration using YAML files. Provides reusable components for operations, action groups, and UI buttons on top of the Action Component.
+  </Card>
+  <Card title="ActivityBundle" icon="activity">
+    Classifies certain entity types as activities and enables a special relation type between entities and activities. Activity relations can be managed in the entity management UI and in DB migration files.
+  </Card>
+  <Card title="ActivityListBundle" icon="list">
+    Adds a widget to entity view pages displaying a chronological list of activities related to the entity record. Supports widget configuration in the system configuration section.
+  </Card>
+  <Card title="CalendarBundle" icon="calendar">
+    Enables a Calendar feature in Oro applications. Provides individual calendars for every user with personal one-time or recurring events, system calendars for all users, and developer interfaces for custom calendar types and external synchronization.
+  </Card>
+</CardGroup>
+
+## Address and Location
+
+<CardGroup cols={2}>
+  <Card title="AddressBundle" icon="map-pin">
+    Introduces base entity and interfaces for addresses and address-related entities such as country, region, phone, and email. Includes a dictionary with country region codes and names.
+  </Card>
+</CardGroup>
+
+## API and Integration
+
+<CardGroup cols={2}>
+  <Card title="ApiBundle" icon="code">
+    Enables the Web API development framework for application data. Provides the ability to define API in YAML configuration files regardless of standard or format. Out-of-the-box, opens REST API conforming to the JSON:API specification with full CRUD support for ORM entities.
+  </Card>
+  <Card title="IntegrationBundle" icon="plug">
+    Introduces a framework enabling developers to create integrations between OroPlatform-based and third-party applications. Provides UI for application users to manage implemented integrations.
+  </Card>
+  <Card title="OAuth2ServerBundle" icon="shield">
+    Provides OAuth 2.0 authorization and resource server capabilities implemented on top of the thephpleague/oauth2-server library.
+  </Card>
+  <Card title="OidcBundle" icon="key">
+    Available in OroPlatform Enterprise version 6.1.7 and later. Provides OpenID Connect (OIDC) authentication capabilities for enterprise deployments.
+  </Card>
+  <Card title="ScimBundle" icon="users">
+    Available in OroCommerce Enterprise version 6.1.7 and later. Provides SCIM (System for Cross-domain Identity Management) support for user provisioning.
+  </Card>
+  <Card title="ImapBundle" icon="mail">
+    Enables data synchronization between local user mailboxes provided by EmailBundle and remote email servers using the IMAP protocol.
+  </Card>
+  <Card title="MicrosoftSyncBundle" icon="refresh-cw">
+    Enables synchronization with Microsoft services for calendar and contact data in Oro applications.
+  </Card>
+</CardGroup>
+
+## Assets and UI
+
+<CardGroup cols={2}>
+  <Card title="AssetBundle" icon="package">
+    Adds the ability to install project assets using webpack. Manages frontend asset compilation and bundling for Oro applications.
+  </Card>
+  <Card title="AttachmentBundle" icon="paperclip">
+    Introduces two entity field types — image and file — and enables their usage with Oro extended entities.
+  </Card>
+  <Card title="ChartBundle" icon="bar-chart-2">
+    Helps display application data in the UI as charts. Implements line, multiline, bar, horizontal bar, stacked bar, pie, and flowcharts. Enables developers to configure chart settings and source data before rendering.
+  </Card>
+  <Card title="DashboardBundle" icon="layout-dashboard">
+    Introduces different widget types and manages the configuration of user dashboards. Dashboards are the default post-login page and support multiple adjustable views with widgets such as calendars, recent calls, and quick launchpads.
+  </Card>
+  <Card title="DigitalAssetBundle" icon="image">
+    Provides Digital Asset Management (DAM) functionality and CRUD for digital assets. Can be enabled for File and Image field types via the entity management UI or field configuration.
+  </Card>
+  <Card title="LayoutBundle" icon="layout">
+    Integrates the OroLayout Component into OroPlatform and enables layout theme definition and configuration, supporting layouts built from other bundle configurations.
+  </Card>
+  <Card title="NavigationBundle" icon="navigation">
+    Introduces menu navigation structures in the Oro application UI. Enables developers to define menus using YAML or builder services, and provides system menu management UI for application users.
+  </Card>
+  <Card title="SidebarBundle" icon="panel-left">
+    Adds sidebars to the desktop management UI. Enables developers to create sidebar widgets as JavaScript modules and configure default values in YAML. Users can enable or disable sidebars in system configuration.
+  </Card>
+  <Card title="ThemeBundle" icon="palette">
+    Provides basic theme support with the ability to change the original UI by applying extra CSS/SCSS files grouped into themes.
+  </Card>
+  <Card title="UIBundle" icon="monitor">
+    Defines the architecture of the Oro application frontend and provides tools ensuring coordinated work of all frontend architecture parts.
+  </Card>
+  <Card title="WindowsBundle" icon="app-window">
+    Provides windowed dialog UI components for Oro applications, enabling modal and floating window interfaces.
+  </Card>
+  <Card title="TwigInspectorBundle" icon="inspect">
+    Developer tool for inspecting Twig templates in Oro applications, aiding in frontend debugging and template analysis.
+  </Card>
+</CardGroup>
+
+## Caching and Storage
+
+<CardGroup cols={2}>
+  <Card title="CacheBundle" icon="database">
+    Introduces configuration of the application data cache storage used by application bundles for different cache types.
+  </Card>
+  <Card title="GaufretteBundle" icon="hard-drive">
+    A facade for KnpGaufretteBundle that enables a filesystem abstraction layer in Oro applications and provides a simplified file manager service for media files.
+  </Card>
+  <Card title="GridFSConfigBundle" icon="server">
+    Provides GridFS configuration support for MongoDB-based file storage in Oro applications.
+  </Card>
+  <Card title="RedisConfigBundle" icon="radio">
+    Provides configuration support for Redis-based caching and session storage in Oro applications.
+  </Card>
+</CardGroup>
+
+## Configuration and System
+
+<CardGroup cols={2}>
+  <Card title="ConfigBundle" icon="settings">
+    Enables developers to define application configuration settings in YAML files. Enables application users to set values for application-wide or user-specific settings in the System Configuration UI.
+  </Card>
+  <Card title="CronBundle" icon="clock">
+    Introduces a command used in crontab configuration and an interface to define the console command execution schedule.
+  </Card>
+  <Card title="DistributionBundle" icon="git-fork">
+    Enables application bundle registration based on YAML configuration files without changing application files. Provides CLI to manage Oro packages in applications.
+  </Card>
+  <Card title="FeatureToggleBundle" icon="toggle-right">
+    Provides the ability for application users to enable or disable application features using system configuration UI. Assists developers in managing application flow depending on feature status.
+  </Card>
+  <Card title="InstallerBundle" icon="download">
+    Provides the application installer UI and CLI for initial Oro application setup and configuration.
+  </Card>
+  <Card title="MigrationBundle" icon="database">
+    Extends DBAL and provides the ability for developers to manage and deploy changes in the application database schema programmatically using Migrations and Fixtures classes.
+  </Card>
+  <Card title="PlatformBundle" icon="cpu">
+    Provides adjustments to the Symfony framework enabling configuration in bundle YAML files, switching the application to maintenance mode, and defining global command options.
+  </Card>
+</CardGroup>
+
+## Data Management
+
+<CardGroup cols={2}>
+  <Card title="BatchBundle" icon="layers">
+    Adds AkeneoBatchBundle to Oro applications and enables batch architecture usage for data processing, including the BufferedIdentityQueryResultIterator.
+  </Card>
+  <Card title="DataAuditBundle" icon="history">
+    Enables tracking of entity field change history. Supports entity field audit configuration at the code level and in the entity management UI.
+  </Card>
+  <Card title="DataGridBundle" icon="table">
+    Allows defining YAML configuration for data collection presentation in grid form. Powers tabular data views throughout the Oro back-office.
+  </Card>
+  <Card title="ImportExportBundle" icon="upload">
+    Allows developers to enable UI for application users to export entity records to files, import them back, and configure import/export options for entity fields in entity management.
+  </Card>
+  <Card title="QueryDesignerBundle" icon="search">
+    Allows developers to define and configure UI for application users to design complex query conditions for retrieving entity record datasets from the database.
+  </Card>
+  <Card title="ReportBundle" icon="file-bar-chart">
+    Enables building custom reports for application data in table and chart form. Provides the ability to define report columns, grouping settings, and filter conditions using the UI or datagrid YAML configuration.
+  </Card>
+  <Card title="SegmentBundle" icon="filter">
+    Provides GUI for application users to create named sets of entity records called Segments. Enables applying existing segments as filtering conditions in query designers.
+  </Card>
+</CardGroup>
+
+## Drafts and Documents
+
+<CardGroup cols={2}>
+  <Card title="DraftBundle" icon="file-edit">
+    Allows editing and publishing a version of a Draftable entity record while work is still in progress, without affecting the published version.
+  </Card>
+  <Card title="PdfGeneratorBundle" icon="file-text">
+    Provides functionality to generate PDF documents using various PDF engines. The supported engine is Gotenberg, which provides a developer-friendly API for PDF conversion via Chromium.
+  </Card>
+  <Card title="NoteBundle" icon="sticky-note">
+    Provides the ability for application users to add notes on entity record pages. Enables or disables this feature for every entity type in the entity management UI.
+  </Card>
+</CardGroup>
+
+## Email and Notifications
+
+<CardGroup cols={2}>
+  <Card title="EmailBundle" icon="mail">
+    Introduces mailing functionality based on the Symfony Mailer component. Enables system and user mailboxes, supports mailbox synchronization with mail servers, sending emails, and using email templates.
+  </Card>
+  <Card title="EmbeddedFormBundle" icon="form-input">
+    Enables application users to create integrated forms using the UI, embed them into third-party sites with inline or iframe codes, and collect submitted information in the Oro application database.
+  </Card>
+  <Card title="NotificationBundle" icon="bell">
+    Extends OroEmailBundle capabilities with the email notification feature. Provides both UI and CLI tools to send and manage email notifications.
+  </Card>
+</CardGroup>
+
+## Entities and Extensions
+
+<CardGroup cols={2}>
+  <Card title="EntityBundle" icon="box">
+    Extends Doctrine ORM with additional field types and helpers. Introduces entity aliases that enable entity type references in a shorter form.
+  </Card>
+  <Card title="EntityConfigBundle" icon="settings-2">
+    Enables developers to define and configure entity metadata in YAML configuration files. Provides application users the ability to set metadata property values in the entity management UI.
+  </Card>
+  <Card title="EntityExtendBundle" icon="expand">
+    Enables extending entity structure using UI or migration scripts without changing the entity definition class. Supports creating new custom entities via the UI.
+  </Card>
+  <Card title="EntityMergeBundle" icon="git-merge">
+    Enables application users to merge several entity records into one using a wizard in the application UI.
+  </Card>
+  <Card title="EntityPaginationBundle" icon="chevrons-right">
+    Enables pagination UI for a collection of entities when they are part of a DataGrid dataset, allowing navigation between records.
+  </Card>
+  <Card title="EntitySerializedFieldsBundle" icon="braces">
+    Extends OroEntityExtendBundle with a new Serialized field custom field storage type. Enables admin users to add custom fields to extended entities without updating the database schema.
+  </Card>
+</CardGroup>
+
+## Filtering
+
+<CardGroup cols={2}>
+  <Card title="FilterBundle" icon="filter">
+    Implements a variety of form types with dynamic JS components and filter models that help build filter conditions in the UI and apply them to data sources. Extends OroDataGridBundle to enable DataGrid source filters.
+  </Card>
+</CardGroup>
+
+## Forms
+
+<CardGroup cols={2}>
+  <Card title="FormBundle" icon="form-input">
+    Implements a set of form types and validation rules for application data entry. Allows reuse of specialized form elements and improves the data entry experience.
+  </Card>
+  <Card title="CommentBundle" icon="message-square">
+    Adds Comments functionality to application entities. Provides the ability to create comment associations using migrations and enables admins to associate comments with entity types.
+  </Card>
+</CardGroup>
+
+## Localization and Translation
+
+<CardGroup cols={2}>
+  <Card title="LocaleBundle" icon="globe">
+    Enables locale management and data localization support. Provides localization tools for formatting dates, numbers, currencies, names, and addresses.
+  </Card>
+  <Card title="TranslationBundle" icon="languages">
+    Enables a translation framework in Oro applications and integration with third-party translation services. Provides out-of-the-box integration with CrowdIn for managing language strings and synchronization.
+  </Card>
+</CardGroup>
+
+## Messaging and Synchronization
+
+<CardGroup cols={2}>
+  <Card title="MessageQueueBundle" icon="send">
+    Incorporates the OroMessageQueue component into OroPlatform, providing message queue processing capabilities for all application components.
+  </Card>
+  <Card title="SyncBundle" icon="refresh-cw">
+    Uses GosWebSocketBundle to enable real-time WebSocket notifications between an Oro application server and users' browsers. Triggers flash notifications for outdated content and maintenance mode.
+  </Card>
+</CardGroup>
+
+## Organization and Security
+
+<CardGroup cols={2}>
+  <Card title="OrganizationBundle" icon="building">
+    Extends the OroPlatform ACL system with organization and business unit ownership levels. Enables application users to reflect the company organizational structure in the ACL permission scheme.
+  </Card>
+  <Card title="SecurityBundle" icon="shield">
+    Extends Symfony security capabilities to enable a role-based ACL security system in Oro applications.
+  </Card>
+  <Card title="ScopeBundle" icon="crosshair">
+    Provides a mechanism for managing application scopes, enabling context-specific configuration and feature availability.
+  </Card>
+</CardGroup>
+
+## Search
+
+<CardGroup cols={2}>
+  <Card title="SearchBundle" icon="search">
+    Enables full-text search for Oro application users and enables the advanced query language usage to build structured queries in the search UI.
+  </Card>
+  <Card title="ElasticSearchBundle" icon="zap">
+    Provides Elasticsearch-based search index integration for Oro applications, enabling high-performance full-text search capabilities.
+  </Card>
+</CardGroup>
+
+## Tags and Workflow
+
+<CardGroup cols={2}>
+  <Card title="TagBundle" icon="tag">
+    Implements tags for application entities. Enables users to manage tags on entity view pages, observe them in DataGrids, and use them as filtering fields in report query builders. Admin users can enable or disable tagging per entity.
+  </Card>
+  <Card title="WorkflowBundle" icon="git-branch">
+    Enables developers to incorporate business processes into Oro applications by defining and managing conditional sequences of entity transformations in Workflow and Process YAML configuration files.
+  </Card>
+</CardGroup>
+
+## Testing
+
+<CardGroup cols={2}>
+  <Card title="TestFrameworkBundle" icon="flask-conical">
+    Provides testing infrastructure, base test classes, and testing utilities for Oro application bundles and customizations.
+  </Card>
+</CardGroup>
+
+## Platform Invoice
+
+<CardGroup cols={2}>
+  <Card title="InvoiceBundle" icon="receipt">
+    Available in Enterprise edition only. Provides core invoice management functionality within OroPlatform that can be extended by commerce-specific bundles.
+  </Card>
+</CardGroup>

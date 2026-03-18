@@ -1,0 +1,101 @@
+---
+title: Security Best Practices
+description: Shared security responsibilities and best practices for Oro Inc., customers, and implementation partners using OroCloud.
+---
+
+This page coordinates the area of security responsibility between Oro Inc. (the code and infrastructure provider) and the Customer (the end-user of the Oro application). It also contains Oro Inc. security best practices for customers to protect data and maintain the maximum security level.
+
+## Responsibilities
+
+<Tabs>
+  <Tab title="Oro Inc.">
+    ### Infrastructure
+
+    1. The infrastructure provided by Oro must have both secure public and private connection points:
+       - **Public connection** — end-user access over the Internet using encrypted protocols (HTTPS), with standard web server configuration to prevent common vulnerabilities (XSS, clickjacking).
+       - **Private connection** — access for engineers and administrators via VPN using encrypted protocols.
+    2. Only the web server is exposed to the Internet. Direct access from the Internet to internal application components (DBMS, search engine, MQ) must be disabled.
+    3. Oro Inc. must grant developers and infrastructure engineers access to OroCloud management tools (`orocloud-cli`) and application logs.
+
+    ### Application
+
+    1. Oro Inc. provides a standard web application that follows global security best practices (OWASP top 10).
+    2. Oro applications include standard configuration to prevent CSRF, XSS injection, and clickjacking vulnerabilities.
+    3. Oro Inc. provides fixes for discovered security vulnerabilities in patch releases or code patches.
+    4. Standard Oro applications encrypt sensitive information in standard components before saving to internal storage.
+    5. Standard Oro applications are compliant with PCI-DSS requirements for processing customer and financial data.
+    6. Standard Oro applications do not store cardholder data, PANs, etc.
+    7. Application data is encrypted at rest and in transit.
+  </Tab>
+  <Tab title="Customers and partners">
+    ### Infrastructure
+
+    1. Engineers with access to Oro infrastructure must not share access credentials.
+    2. Engineers must not expose additional entry points (services, servers, etc.) to the Internet or install additional software without Oro Inc. approval.
+    3. Engineers must immediately report all security vulnerabilities found to Oro Inc. via the Customer Support Portal.
+    4. The customer must immediately inform Oro Inc. in case of identity theft (lost or stolen credentials) or a lost device affecting Oro application environment accounts.
+    5. The customer must notify Oro Inc. when an employee with Oro environment access is terminated.
+    6. It is not recommended to use production data in non-production environments.
+    7. Non-production instance notification settings must be configured to avoid sending information to real customers.
+
+    ### Development
+
+    1. Encrypt all sensitive information before storing it in any internal storage or passing it to third-party applications.
+    2. Do not store sensitive information or credentials directly in code.
+    3. Maintain all security best practices implemented in the standard application code.
+    4. Follow global secure development guidelines provided by OWASP.
+    5. Do not add entry points (API, services) that may expose sensitive information or harm application integrity.
+    6. Use encrypted connections (HTTPS, SSH, etc.) for all integrations with third-party systems.
+    7. During payment integration development, follow PCI-DSS to guarantee the security of customer data.
+    8. Avoid storing cardholder data in any storage (DB, session, cache, search index, file system, etc.).
+    9. Report all found vulnerabilities in Oro applications to Oro Inc.
+    10. Implement and follow global and local data protection regulations (GDPR, etc.).
+
+    ### Usage
+
+    1. The customer owns user accounts inside the Oro application.
+    2. Maintain and follow your own access management procedure for Oro application accounts.
+    3. Oro application users must not share access credentials.
+    4. Users must not store secure information (passwords, CC numbers, PINs, etc.) in plain form.
+    5. Report all vulnerabilities to the application administrator.
+    6. Conduct Information Security Awareness training for Oro application users.
+    7. Validate data passed from external sources (e.g., check integration source files before importing). Use antivirus software to check data intended for upload.
+  </Tab>
+</Tabs>
+
+## Best practices
+
+<AccordionGroup>
+  <Accordion title="Infrastructure">
+    1. Do not store sensitive information in the home directory.
+    2. Clean up shared directories (e.g., SFTP folder) regularly to prevent exposing sensitive data.
+    3. Monitor application logs for hacking attempts regularly — look for access from unexpected IP addresses or unauthorized access responses.
+    4. Check the list of executed commands (`orocloud-cli log`) for signs of hacking attempts.
+    5. Use data sanitization for databases intended for debugging or testing.
+  </Accordion>
+  <Accordion title="Development">
+    1. Apply all responsibilities and best practices to customization and all external libraries or packages added to the application.
+    2. Use the "minimum required access" approach when developing integrations that allow third-party applications to interact with Oro.
+    3. Clear temporary storage (e.g., files on SFTP) when no longer needed.
+    4. Include security checks in the code review process and check against common vulnerabilities from OWASP top 10 (SQL injection, XSS, CSRF, code injection, etc.).
+    5. Automate checks for potential security vulnerabilities using CI with tools such as:
+       - [https://github.com/oroinc/phpstan-rules](https://github.com/oroinc/phpstan-rules)
+       - [https://github.com/fabpot/local-php-security-checker/](https://github.com/fabpot/local-php-security-checker/)
+       - [https://github.com/FriendsOfPHP/security-advisories](https://github.com/FriendsOfPHP/security-advisories)
+    6. Cover all actions (links, buttons, etc.) with ACL checks so administrators can control access for each role.
+    7. Cover all entity lists (grids, tables, etc.) with ACL checks so users see only entities they are permitted to see.
+    8. Add ACL configuration to every new entity visible to a user. Consider adding ownership for additional flexibility.
+    9. Do not pass sensitive information to logs. If necessary, mask sensitive information with asterisks or replace it with a hash.
+    10. Do not pass information to the client application if the current user is not allowed to see it.
+    11. Never use `eval` on code passed from any internal or external source.
+    12. Remove all direct data output (`print_r`, `echo`, `console.log`, etc.) and debug calls from production code.
+    13. Log every unauthorized access attempt at WARNING level or higher and monitor logs for patterns.
+  </Accordion>
+  <Accordion title="Usage">
+    1. If you find that secure data is not encrypted, inform the administrator and check for similar issues across the application.
+    2. Plan role permissions ahead and grant users the minimum permissions required for their work.
+    3. Conduct security awareness training for all employees.
+    4. Avoid exchanging sensitive information in plain form (e.g., via email or USB drives). Encrypt information before sharing it.
+    5. Perform regular data backup recovery tests using a non-production environment to verify backup integrity.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,95 @@
+---
+title: "Web Services API"
+description: "REST API guide for integrating Oro functionality into third-party software systems using JSON:API."
+---
+
+REST API enables developers to integrate Oro functionality into third-party software systems.
+
+An application programming interface (API) is a software interface designed to be used by other software for integration with the application. Whilst an ordinary software program is used by a human computer user, an API is a software program used by another software program.
+
+The Representational State Transfer (REST) architectural style is an abstraction of the architectural elements within a distributed hypermedia system. REST ignores the details of component implementation and protocol syntax to focus on the roles of the components, the constraints on their interaction with other components, and their interpretation of significant data elements.
+
+[JSON:API](http://jsonapi.org/) is a specification for how a client should request resources to be fetched or modified, and how a server should respond to them. It is designed to minimize both the number of requests and the amount of data transmitted between clients and servers, without compromising readability, flexibility, or discoverability.
+
+All API access is over HTTP or HTTPS (depending on server configuration) and is accessed from:
+
+```
+http(s)://<hostname_of_your_oro_application>/api/<resource_name>
+```
+
+All requests and responses use the JSON format.
+
+## Example request
+
+```bash
+curl -X GET \
+  -H "Accept: application/vnd.api+json" \
+  -H "Authorization: Bearer <token>" \
+  http://localhost.com/api/users/1
+```
+
+Throughout this documentation, a short HTTP format is used in examples:
+
+```http
+GET /api/users/1 HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Enabling an API Feature" icon="toggle-on" href="/api/enabling-api-feature">
+    Learn how to enable the API feature in system configuration for back-office and storefront.
+  </Card>
+  <Card title="API Sandbox" icon="flask" href="/api/sandbox">
+    Perform API requests directly from the Oro application instance using the built-in sandbox.
+  </Card>
+  <Card title="Authentication" icon="lock" href="/api/authentication">
+    Understand how to authenticate API requests using OAuth 2.0.
+  </Card>
+  <Card title="HTTP Methods" icon="code" href="/api/http-methods">
+    Available HTTP methods (GET, POST, PATCH, DELETE) and their expected behavior.
+  </Card>
+  <Card title="HTTP Header Specifics" icon="list" href="/api/http-header-specifics">
+    Required and optional request headers, including X-Include for additional response data.
+  </Card>
+  <Card title="Response Status Codes" icon="circle-check" href="/api/response-status-codes">
+    HTTP status codes returned by the API for successful and failed requests.
+  </Card>
+  <Card title="Error Messages" icon="triangle-exclamation" href="/api/error-messages">
+    Structure and format of error responses.
+  </Card>
+  <Card title="Filters" icon="filter" href="/api/filters">
+    Filter, sort, paginate, and include related resources in API responses.
+  </Card>
+  <Card title="Simple Search" icon="magnifying-glass" href="/api/simple-search">
+    Search across all text fields in all entities using the simple search API.
+  </Card>
+  <Card title="Advanced Search" icon="magnifying-glass-plus" href="/api/advanced-search">
+    Build complex search queries with a rich query language.
+  </Card>
+  <Card title="Resource Fields" icon="table" href="/api/resource-fields">
+    Common resource fields available across API resources.
+  </Card>
+  <Card title="Creating and Updating Related Resources" icon="link" href="/api/create-update-related-resources">
+    Create or update related resources as part of a single API request.
+  </Card>
+  <Card title="Upsert Operation" icon="arrows-rotate" href="/api/upsert-operation">
+    Create a resource if it does not exist, or update it if it does, in a single request.
+  </Card>
+  <Card title="Validate Operation" icon="circle-check" href="/api/validate-operation">
+    Validate a resource without persisting changes to the database.
+  </Card>
+  <Card title="Batch API" icon="layer-group" href="/api/batch-api">
+    Create or update multiple entities asynchronously via a single API request.
+  </Card>
+  <Card title="Synchronous Batch API" icon="bolt" href="/api/sync-batch-api">
+    Process multiple entities synchronously and atomically in a single API request.
+  </Card>
+  <Card title="Checkout API" icon="cart-shopping" href="/api/checkout-api">
+    Complete the checkout process programmatically including payment and shipping.
+  </Card>
+  <Card title="Client Requirements" icon="laptop" href="/api/client-requirements">
+    Required headers and media types for API clients.
+  </Card>
+</CardGroup>

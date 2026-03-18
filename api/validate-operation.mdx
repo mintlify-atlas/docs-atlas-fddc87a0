@@ -1,0 +1,83 @@
+---
+title: "Validate Operation"
+description: "Validate an API resource without persisting changes, using the validate meta flag in POST or PATCH requests."
+---
+
+When creating or updating a primary API resource, you can validate it without persisting the changes to the database. This is useful for confirming that input data is valid before committing it.
+
+## Enabling validation
+
+Validation must be enabled for the resource in `api.yml` by setting `enable_validation: true`:
+
+```yaml
+# config/api.yml
+api:
+    entities:
+        Oro\Bundle\OrderBundle\Entity\Order:
+            documentation_resource: '@OroOrderBundle/Resources/doc/api/order.md'
+            enable_validation: true
+```
+
+Once enabled, the resource's documentation in the [API Sandbox](/api/sandbox) will indicate that validation is supported.
+
+## How it works
+
+The validation is triggered by setting `"validate": true` in the `meta` section of the request body. The operation is supported by both POST and PATCH requests.
+
+<Warning>
+  Unlike regular create or update actions, the validate meta flag forces a database transaction rollback. This also prevents asynchronous operations triggered during request processing (such as search reindexing or email sending). However, it cannot reverse actions already completed during processing, such as file deletion in an API processor. If you enable validation on an entity, ensure that no irreversible operations occur during its create or update actions, or make those operations asynchronous.
+</Warning>
+
+## POST validate example
+
+**Request**
+
+```http
+POST /api/orders HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+```
+
+**Request body**
+
+```json
+{
+  "data": {
+    "type": "orders",
+    "meta": {
+      "validate": true
+    },
+    "attributes": {
+      "identifier": "FR1012401Z",
+      "poNumber": "CV032342USDD"
+    }
+  }
+}
+```
+
+## PATCH validate example
+
+**Request**
+
+```http
+PATCH /api/orders/1 HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+```
+
+**Request body**
+
+```json
+{
+  "data": {
+    "type": "orders",
+    "id": "1",
+    "meta": {
+      "validate": true
+    },
+    "attributes": {
+      "customerNotes": "Please, call before delivery"
+    }
+  }
+}
+```

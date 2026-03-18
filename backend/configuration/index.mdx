@@ -1,0 +1,67 @@
+---
+title: "Configuration Reference"
+description: "Reference for PHP attributes and YAML configuration used across Oro applications."
+---
+
+This section provides a reference for the configuration attributes and YAML files used across Oro applications.
+
+## PHP Attributes
+
+<CardGroup cols={2}>
+  <Card title="#[Acl]" icon="shield" href="/backend/configuration">
+    Define ACL entries for controller actions to restrict access based on entity operations or custom permissions.
+  </Card>
+  <Card title="#[AclAncestor]" icon="sitemap" href="/backend/configuration">
+    Inherit ACL permissions from another ACL entry to avoid duplicating security definitions.
+  </Card>
+  <Card title="#[Config]" icon="sliders" href="/backend/configuration">
+    Define entity-level configuration attributes that control metadata behavior.
+  </Card>
+  <Card title="#[ConfigField]" icon="table-columns" href="/backend/configuration">
+    Define field-level configuration attributes for entity field metadata.
+  </Card>
+  <Card title="#[TitleTemplate]" icon="heading" href="/backend/configuration">
+    Define the title template for a controller action page.
+  </Card>
+</CardGroup>
+
+## YAML Configuration
+
+<CardGroup cols={2}>
+  <Card title="Bundles' Configuration" icon="file-code" href="/backend/configuration">
+    Configure bundle-level settings in `Resources/config/oro/app.yml`.
+  </Card>
+  <Card title="Access Control Lists" icon="key" href="/backend/configuration">
+    Define ACL entries in `Resources/config/oro/acls.yml`.
+  </Card>
+  <Card title="ACL Categories" icon="folder" href="/backend/configuration">
+    Group ACL entries into categories for the UI in `Resources/config/oro/acl_categories.yml`.
+  </Card>
+  <Card title="Assets" icon="image" href="/backend/configuration">
+    Register JavaScript and CSS assets in `Resources/config/oro/assets.yml`.
+  </Card>
+  <Card title="Dashboards" icon="chart-line" href="/backend/configuration">
+    Configure dashboard widgets in `Resources/config/oro/dashboards.yml`.
+  </Card>
+  <Card title="Datagrids" icon="table" href="/backend/configuration">
+    Define datagrid configurations in `Resources/config/oro/datagrids.yml`.
+  </Card>
+  <Card title="Entity Configuration" icon="database" href="/backend/configuration">
+    Configure entity metadata in `Resources/config/oro/entity_config.yml`.
+  </Card>
+  <Card title="Navigation" icon="bars" href="/backend/configuration">
+    Define navigation menu items in `Resources/config/oro/navigation.yml`.
+  </Card>
+  <Card title="Placeholders" icon="brackets-curly" href="/backend/configuration">
+    Configure placeholder items in `Resources/config/oro/placeholders.yml`.
+  </Card>
+  <Card title="Search Index" icon="magnifying-glass" href="/backend/configuration">
+    Configure entity search indexing in `Resources/config/oro/search.yml`.
+  </Card>
+  <Card title="System Configuration" icon="gear" href="/backend/configuration">
+    Define system configuration groups and fields in `Resources/config/oro/system_configuration.yml`.
+  </Card>
+  <Card title="Workflows" icon="diagram-project" href="/backend/configuration">
+    Define workflows in `Resources/config/oro/workflows.yml`.
+  </Card>
+</CardGroup>

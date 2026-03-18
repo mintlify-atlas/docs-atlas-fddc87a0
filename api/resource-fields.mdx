@@ -1,0 +1,33 @@
+---
+title: "Resource Fields"
+description: "Common fields available across Oro REST API resources, including identity, audit, ownership, and communication activity fields."
+---
+
+All Oro API resources share a set of common fields. Some resources that support communication activities also expose additional tracking fields.
+
+## Common resource fields
+
+| Name | Type | Description |
+|---|---|---|
+| `id` | integer | The unique identifier of a resource. In most cases this is an integer, but depending on the resource data model it may be a string or contain multiple columns. |
+| `createdAt` | datetime | The date and time when the resource record was created. |
+| `updatedAt` | datetime | The date and time when the resource record was last updated. |
+| `owner` | user, business unit, or organization | Defines the range of users responsible for the record and who can manage it. Ownership also determines access permissions. |
+| `organization` | organization | Represents the enterprise, business, or organization to which users belong. Available for Enterprise Edition only. |
+
+## Communication activity fields
+
+A *communication activity* is an activity that involves communications and can have a direction: incoming or outgoing. Examples include *Call* and *Email*.
+
+For example, when a client calls their manager, that is an incoming communication activity. When the manager calls the client, it is outgoing. Data from these activities can be used to build forecast reports.
+
+The following fields are available on resources that support communication activities:
+
+| Name | Type | Description |
+|---|---|---|
+| `lastContactedDate` | datetime | Date and time of the last communication activity for the resource record. |
+| `lastContactedDateIn` | datetime | Date and time of the last incoming communication activity. |
+| `lastContactedDateOut` | datetime | Date and time of the last outgoing communication activity. |
+| `timesContacted` | integer | Total number of contact attempts (email sent, call logged, or other activity). Marketing emails are not counted. |
+| `timesContactedIn` | integer | Total number of incoming contact attempts (email received, incoming call logged, or other activity). Marketing emails are not counted. |
+| `timesContactedOut` | integer | Total number of outgoing contact attempts (email sent, outgoing call logged, or other activity). Marketing emails are not counted. |

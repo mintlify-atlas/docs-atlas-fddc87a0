@@ -1,0 +1,81 @@
+---
+title: Environment Types
+description: An overview of OroCloud environment types — production, staging, testing, and development — and their features and differences.
+---
+
+The Software Development Lifecycle (SDLC) involves multiple environments for different activities. Depending on your Oro license, you may have access to different numbers and types of OroCloud environments. Out-of-license environments can be requested for an additional cost.
+
+## Environment types
+
+<AccordionGroup>
+  <Accordion title="Production environment">
+    A **production environment** is where your application lives and operates after launch. It is where you deploy all final work to be accessed by your clients.
+
+    Production environments are the only environments with:
+    - 24x7 support
+    - Disaster recovery
+    - SLA guarantees
+    - Live production data
+    - 1-year backup retention
+  </Accordion>
+  <Accordion title="Staging environment">
+    A **staging environment** is an identical replica of the customer's production environment, used for user-acceptance testing (UAT). It typically contains real production data that has been sanitized for safety purposes.
+
+    Staging is hosted in the same way as production servers with an identical setup and update operations. Testing on a staging environment offers the most reliable way to check code quality before moving it to production — it is considered a must for enterprise applications.
+
+    Key features:
+    - Identical configuration to production
+    - Advanced monitoring and redundancy
+    - CDN support
+    - Custom domain support
+    - 2-week backup retention
+    - Email sending restrictions (to prevent accidental emails to real customers)
+  </Accordion>
+  <Accordion title="Testing environment">
+    A **testing environment** is where the QA team uses a variety of testing tools to run all their different tests over application code taken from the development environment.
+
+    Running complex and time-consuming tests (compatibility, integration, performance, regression) on the development environment would waste developer time and disrupt the development process.
+
+    Key features:
+    - Base monitoring
+    - Application developer mode
+    - Email sending restrictions
+    - 1-week backup retention
+  </Accordion>
+  <Accordion title="Development environment">
+    A **development environment** is configured to enable developers to write code quickly, verify it by creating basic tests, and be productive. Resources are smaller than what is required to run a full production application.
+
+    The development environment is constantly changing as new functionality is added, making it difficult for QA to run time-consuming tests without disrupting development.
+
+    Key features:
+    - Application developer mode
+    - Base monitoring
+    - Logs access
+  </Accordion>
+</AccordionGroup>
+
+## Environment plans comparison
+
+The following table outlines what features are included in different types of OroCloud environments:
+
+| Feature | Production | Staging | Testing | Development |
+|---------|-----------|---------|---------|-------------|
+| Support | 24x7 | 5x8 | 5x8 | 5x8 |
+| Secure Access | Yes | Yes | Yes | Yes |
+| Base Monitoring | Yes | Yes | Yes | Yes |
+| Logs Access | Yes | Yes | Yes | Yes |
+| SMTP Relay | Yes | Yes | Yes | — |
+| Email sending restrictions | — | Yes | Yes | — |
+| Redundancy | Yes | Yes | — | — |
+| CDN | Yes | Yes | — | — |
+| Custom domain | Yes | Yes | — | — |
+| Advanced Monitoring | Yes | Yes | — | — |
+| Backups | 1 year | 2 weeks | 1 week | — |
+| Disaster Recovery | Yes | — | — | — |
+| SLA | Yes | — | — | — |
+| App Dev Mode | — | — | Yes | Yes |
+| Live data | Yes | — | — | — |
+
+<Note>
+Not all OroCommerce Enterprise Edition licenses include a staging and testing environment. Ask your Oro Representative if this is a requirement. Customers can always add development and testing environments for an additional cost.
+</Note>

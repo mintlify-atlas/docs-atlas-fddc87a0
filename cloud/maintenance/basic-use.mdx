@@ -1,0 +1,286 @@
+---
+title: Maintenance Commands
+description: Core orocloud-cli commands for configuration, logs, deployment, upgrade, backup, media management, RabbitMQ, and maintenance mode.
+---
+
+Once you are connected to the OroCloud server, you can run maintenance commands using `orocloud-cli`.
+
+<Warning>
+OroCloud maintenance commands may affect application performance. Use them with extreme care and contact OroCloud or Oro Support for any questions.
+</Warning>
+
+To list all available OroCloud maintenance management commands, run `orocloud-cli` without parameters.
+
+## Configuration
+
+Validate your `orocloud.yaml` configuration for syntax errors or incorrect values:
+
+```bash
+orocloud-cli config:validate
+orocloud-cli config:validate /mnt/ocom/app/orocloud.yaml
+orocloud-cli config:validate /mnt/ocom/app/www/orocloud.yaml
+```
+
+Valid changes are applied within 10 minutes or automatically during deployments.
+
+Get configuration details or a reference:
+
+```bash
+orocloud-cli config:help
+orocloud-cli config:help webserver.limit_whitelist
+orocloud-cli config:help orocloud_options.webserver.limit_whitelist
+```
+
+## Logs
+
+List available logs:
+
+```bash
+orocloud-cli log:list
+```
+
+View a specific log file:
+
+```bash
+orocloud-cli log:view upgrade:source_20211208161329.log
+```
+
+## Locks
+
+Whenever `orocloud-cli` runs with any argument, the maintenance agent is locked to prevent simultaneous execution. If another instance is running, a warning is displayed:
+
+```
+WARNING!
+Another `orocloud-cli` instance is already running PID `2860`.
+Nov 01 12:00:01 ocrm-prod-app maintenance_user: upgrade -vv --log ~/upgrade.log
+```
+
+<Note>
+Running `orocloud-cli` without any arguments (to check the version or list commands) is allowed even when locked. The agent is automatically unlocked when the running command finishes or stops.
+</Note>
+
+## Deploy
+
+To deploy an Oro application in OroCloud with default installation parameters:
+
+```bash
+orocloud-cli deploy
+```
+
+<Note>
+If the application is already deployed, the command is restricted. Contact OroCloud or Oro Support if a full re-deploy from scratch is required.
+</Note>
+
+## Application packages
+
+Prebuilt application packages allow faster upgrades and can be shared between environment types (dev, staging, UAT, prod) of a single project.
+
+Available commands:
+
+```bash
+app:package:build     # Build application package for deployment
+app:package:deploy    # Deploy prebuilt application package
+app:package:list      # List application packages available for deployment
+app:package:upgrade   # Build and deploy application package
+```
+
+Build a package:
+
+```bash
+orocloud-cli app:package:build 5.1.0 --label="GA Release"
+```
+
+List available packages:
+
+```bash
+orocloud-cli app:package:list
+```
+
+Deploy a package:
+
+```bash
+orocloud-cli app:package:deploy harborio.oro.cloud/ocom-proj-stag1-reg1/orocommerce:5_1_0
+orocloud-cli app:package:deploy --rolling harborio.oro.cloud/ocom-proj-stag1-reg1/orocommerce:5_1_0
+```
+
+## Upgrade
+
+<Warning>
+It is recommended to create a backup before launching an upgrade. If the upgrade does not succeed, you can roll back the application to the previous state.
+</Warning>
+
+<Tabs>
+  <Tab title="Upgrade with downtime">
+    Enables maintenance mode, stops services, checks out new code, runs `oro:platform:update`, and warms up caches.
+
+    ```bash
+    orocloud-cli upgrade
+    ```
+
+    You will be prompted to enter a tag, branch, or commit to clone the application source from.
+
+    **Operations performed:**
+    1. Enables maintenance mode
+    2. Stops services (consumers, cron, websocket)
+    3. Checks out application code from the provided tag, branch, or commit
+    4. Installs external dependencies via `composer install`
+    5. Performs `oro:platform:update` including assets
+    6. Warms up layout caches
+  </Tab>
+  <Tab title="Rolling upgrade">
+    The application stays available during the upgrade. Safe only when the database does not change or both old and new versions are compatible with the database structure simultaneously.
+
+    <Warning>
+    Do not drop tables, columns, or entity fields. Do not alter columns or entity field types during a rolling upgrade.
+    </Warning>
+
+    ```bash
+    orocloud-cli upgrade:rolling
+    ```
+
+    **Operations performed:**
+    1. Checks out code from the repository
+    2. Installs external dependencies via `composer install`
+    3. Builds assets
+    4. Performs `oro:platform:update --skip-assets`
+    5. Warms up layout caches
+    6. Restarts related services
+  </Tab>
+  <Tab title="Source upgrade">
+    Deploys code changes without updating dependencies as quickly as possible. Safe only when Doctrine metadata does not change.
+
+    <Warning>
+    Do not add new properties to existing Doctrine entities or new Doctrine entities.
+    </Warning>
+
+    ```bash
+    orocloud-cli upgrade:source
+    ```
+
+    **Operations performed:**
+    1. Checks out code from the repository
+    2. Installs external dependencies via `composer install`
+    3. Builds assets
+    4. Warms up layout caches
+    5. Restarts related services
+
+    Note: `oro:platform:update` is not executed.
+  </Tab>
+</Tabs>
+
+## Backup
+
+### Create a backup
+
+```bash
+orocloud-cli backup:create [--label=my-backup]
+```
+
+### List backups
+
+```bash
+orocloud-cli backup:list
+```
+
+### Restore from backup
+
+Restores the database and application code, generates new caches. Media files can only be restored via a request to Support.
+
+```bash
+orocloud-cli backup:restore {backup_date}
+```
+
+The `{backup_date}` argument is the date shown in `backup:list` output, e.g., `2018-11-12-1425`.
+
+## Sanitized backup
+
+Sanitized backups are useful for:
+
+- Sharing sanitized data with the OroCloud and OroSupport team
+- Local debug and development
+- Transferring a sanitized database from production to staging
+
+```bash
+orocloud-cli backup:create:sanitized          # Create sanitized backup
+orocloud-cli backup:list:sanitized            # List sanitized backups
+orocloud-cli backup:restore:sanitized {date}  # Restore from sanitized backup
+orocloud-cli backup:delete:sanitized {date}   # Delete sanitized backup
+```
+
+<Note>
+After restoration from a sanitized backup, all application user credentials become invalid. To reset the admin password:
+```bash
+orocloud-cli app:console "oro:user:update --user-password=new-admin-password admin"
+```
+</Note>
+
+## Application commands
+
+Run application commands via `app:console`:
+
+```bash
+orocloud-cli app:console oro:user:list
+orocloud-cli app:console "oro:user:list --all"
+orocloud-cli app:console "oro:search:reindex"
+```
+
+<Note>
+Any `app:console` command has a default timeout of 1 hour and a memory limit of 2 GB. Contact support for commands that exceed these limits.
+</Note>
+
+Other application commands:
+
+```bash
+orocloud-cli app:schema:update [--force]    # Run schema update
+orocloud-cli cache:rebuild [--force]        # Rebuild application cache
+orocloud-cli app:translation:update        # Update translations
+orocloud-cli app:cache:api                 # Warm up API cache
+orocloud-cli app:consumer oro.default      # Run a consumer for 2 minutes
+```
+
+## Media commands
+
+```bash
+orocloud-cli media:list --adapter=uploads
+orocloud-cli media:list --adapter=public --filter=cache/attachment/filter/product_original
+orocloud-cli media:download --adapter=private attachments/file.jpeg
+orocloud-cli media:dump private
+orocloud-cli media:upload /tmp/media              # DRY-RUN mode
+orocloud-cli media:upload /tmp/media --force      # Transfer files
+orocloud-cli media:delete --adapter=uploads consents.pdf
+```
+
+## RabbitMQ commands
+
+```bash
+orocloud-cli rabbitmq:queue:list                    # List vhosts
+orocloud-cli rabbitmq:queue:list oro                # List queues in vhost
+orocloud-cli rabbitmq:queue:list oro oro.default    # List messages in queue
+orocloud-cli rabbitmq:queue:purge oro oro.default   # Purge a queue
+orocloud-cli rabbitmq:reroute:queue oro.unprocessed oro.default  # Reroute messages
+```
+
+## Maintenance mode
+
+Enable or disable maintenance mode for the webserver and services (consumers, cron, websocket):
+
+```bash
+orocloud-cli maintenance:on [--force]
+orocloud-cli maintenance:off [--force]
+```
+
+<Note>
+Oro Support will receive a P1 notification after 1 hour of enabled maintenance mode. Use `--downtime-duration` and `--downtime-comment` options to specify custom downtime duration and avoid P1 escalation:
+```bash
+orocloud-cli maintenance:on --downtime-duration=2h30m --downtime-comment="Planned upgrade"
+```
+</Note>
+
+## Emergency mode
+
+Enable emergency mode for the webserver without stopping services (unlike full maintenance mode, this does not block infrastructure from rolling out changes):
+
+```bash
+orocloud-cli emergency:on [--force]
+orocloud-cli emergency:off [--force]
+```

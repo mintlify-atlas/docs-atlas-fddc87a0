@@ -1,0 +1,117 @@
+---
+title: "Upgrade to New Version"
+description: "Step-by-step guide for upgrading an Oro application to the next version in a development environment."
+---
+
+This guide explains how to upgrade an Oro application to the next version in a development environment.
+
+<Note>
+  Run all commands as the same user the web server runs as (e.g., `nginx` or `www-data`).
+</Note>
+
+## Upgrade Steps
+
+<Steps>
+  <Step title="Navigate to the application root folder">
+    ```bash
+    cd <application-root-folder>
+    ```
+  </Step>
+  <Step title="Verify database schema is up-to-date">
+    ```bash
+    php bin/console oro:entity-extend:update --dry-run --env=prod
+    ```
+
+    The platform update is only possible when the database schema is up-to-date.
+  </Step>
+  <Step title="Switch to maintenance mode">
+    ```bash
+    php bin/console lexik:maintenance:lock --env=prod
+    ```
+  </Step>
+  <Step title="Stop cron tasks">
+    Edit the crontab and comment out the cron line:
+
+    ```bash
+    crontab -e
+    ```
+
+    Comment this line:
+
+    ```text
+    # */1 * * * * /usr/bin/php <application-root-folder>/bin/console --env=prod oro:cron >> /dev/null
+    ```
+  </Step>
+  <Step title="Stop all running consumers">
+    Stop all currently running message queue consumers.
+  </Step>
+  <Step title="Create backups">
+    Create backups of your database and code before proceeding.
+  </Step>
+  <Step title="Checkout the new version source code">
+    ```bash
+    git fetch --tags
+    git checkout <tag-name>
+    ```
+  </Step>
+  <Step title="Remove old caches">
+    ```bash
+    rm -rf var/cache/prod/
+    ```
+  </Step>
+  <Step title="Set up project source code with Composer">
+    ```bash
+    composer install --prefer-dist --no-dev
+    ```
+  </Step>
+  <Step title="Review upgrade notes">
+    Check the `UPGRADE.md` and `CHANGELOG.md` files in the application repository for a list of changes that may affect customizations.
+  </Step>
+  <Step title="Run platform upgrade">
+    ```bash
+    php bin/console oro:platform:update --env=prod
+    ```
+
+    To speed up the update process, use one of these options:
+
+    - `--schedule-search-reindexation` — postpone search reindexation until the message queue consumer is started
+    - `--skip-search-reindexation` — skip search reindexation (can be run manually later)
+
+    <Warning>
+      For LTS migrations (major version upgrades), running search reindexation is **required**. For patch upgrades, it is **highly recommended**.
+    </Warning>
+  </Step>
+  <Step title="Clear caches">
+    ```bash
+    php bin/console cache:clear --env=prod
+    ```
+
+    Or alternatively:
+
+    ```bash
+    rm -rf var/cache/prod/
+    php bin/console cache:warmup --env=prod
+    ```
+  </Step>
+  <Step title="Re-enable cron">
+    Uncomment the cron line in crontab:
+
+    ```text
+    */1 * * * * /usr/bin/php <application-root-folder>/bin/console --env=prod oro:cron >> /dev/null
+    ```
+  </Step>
+  <Step title="Disable maintenance mode">
+    ```bash
+    php bin/console lexik:maintenance:unlock --env=prod
+    ```
+  </Step>
+  <Step title="Start message queue consumers">
+    ```bash
+    php bin/console oro:message-queue:consume --env=prod
+    ```
+
+    <Note>
+      If PHP bytecode cache tools (e.g., opcache) are used, restart PHP-FPM or Apache after the upgrade to flush cached bytecode from the previous installation.
+    </Note>
+  </Step>
+</Steps>

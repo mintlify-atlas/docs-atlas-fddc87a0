@@ -1,0 +1,82 @@
+---
+title: Onboarding
+description: The OroCloud onboarding process — from signing your agreement to deploying your Oro application and requesting additional services.
+---
+
+This topic details the onboarding process between you and the Oro customer support team before your Oro application deployment begins.
+
+## Welcome onboard
+
+After you have signed an agreement with Oro Inc. or one of its authorized partners, you will receive a **Welcome to Oro Enterprise** email. This email guides you through the steps toward your Oro application going live and contains:
+
+- Your license key (required for support requests of any type)
+- Contacts for the financial department (for invoice and payment inquiries)
+- Link to Oro Inc. Support Desk (for technical questions and deployment, configuration, and use)
+- Links to training and documentation resources
+
+## Create an account in Oro Inc. Support Desk
+
+Oro Inc. Support Desk is the main point of contact for any questions and issues related to your company's OroCloud environment and application instance. To start using the customer support service, create an account on the Oro Inc. Support Desk.
+
+<Note>
+In your support requests, remember to provide your company's name, the license key (if applicable), and the application version. For more information on using the support portal, see the [Support](/cloud/support) section.
+</Note>
+
+## Get access to the Oro application Enterprise Edition source code
+
+Once you purchase an Oro application license, your Welcome Onboard email will link to the Oro application Enterprise Edition source code in GitHub.
+
+To access, clone, and fork the repository, request access via the Oro Inc. Support Desk by providing the GitHub usernames, first and last names, and emails of the accounts.
+
+You can use the source code from the repository to install the Oro application in your local, staging, development, and production environment, including OroCloud. It is highly recommended to use only Long Term Support (LTS) versions for production environments.
+
+## Deploy OroCloud environment and application
+
+<Steps>
+  <Step title="Provide your repository details">
+    If you plan to deploy a custom Oro application from a forked or private repository, provide the custom repository address in SSH format (e.g., `git@github.com:org/app.git`), along with the tag, branch, or commit to use for installation.
+
+    <Note>
+    Ensure that your custom source code is fully functional and does not disrupt the application installation flow.
+    </Note>
+  </Step>
+  <Step title="Exchange SSH keys">
+    The support team will generate SSH keys and share the public key with you. Add this key as a deployment key to your custom repository to authorize cloning from the Oro application host in the cloud environment.
+  </Step>
+  <Step title="Environment provisioning">
+    Once all necessary information is collected and access permissions are granted, an environment of the standard configuration is prepared and the Oro application is installed using the repository, tag, branch, or commit you specified — or with the latest LTS version if no customization is planned.
+  </Step>
+  <Step title="Administrator account creation">
+    Once installation is complete, the support team creates the first administrator in the Oro application using details collected during your onboarding.
+  </Step>
+  <Step title="Access confirmation">
+    Customer support will inform you of the successful installation and provide the VPN details and general guidance on the available maintenance tools.
+  </Step>
+</Steps>
+
+## Request further deployment and configuration services
+
+You may need to request additional services before going live. These activities may include:
+
+- Configuring basic authentication for your OroCloud instance
+- Configuring your back-office URL
+- Migrating your database
+- Installing software that does not come out-of-the-box
+- Whitelisting email domains (for staging environments)
+- Granting access to application logs
+- Configuring message queues
+- Configuring application resources
+
+Refer to the [checklist of all OroCommerce Cloud application deployment and configuration activities](/cloud/support) for task delivery estimates and the information you need to provide to the support team.
+
+## What's next
+
+- [Connect OroCloud VPN](/cloud/connect-vpn)
+- [OroCloud Maintenance Tools](/cloud/maintenance/index)
+- [Technical support](/cloud/support) service details
+
+## Related articles
+
+- [Domain Name and SSL Certificate](/cloud/onboarding/domain-name-ssl)
+- [SSH Access](/cloud/onboarding/ssh-access)
+- [SMTP Setup](/cloud/onboarding/smtp)

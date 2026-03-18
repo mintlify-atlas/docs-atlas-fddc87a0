@@ -1,0 +1,253 @@
+---
+title: "Logging conventions"
+description: "Best practices and conventions for logging in Oro applications using Monolog, including log levels, message formatting, and context handling."
+---
+
+## Basics
+
+Use the Monolog logger that implements the [PSR-3 LoggerInterface](https://www.php-fig.org/psr/psr-3/), the de-facto logging standard defined in the `php-fig/log` package.
+
+```php
+$logger->critical('I left the oven on!', [
+    // include extra "context" info in your logs
+    'cause' => 'in_hurry',
+]);
+```
+
+The `debug`, `info`, `notice`, `warning`, `error`, `critical`, and `alert` methods each accept two arguments:
+
+- A string with a human-readable message.
+- An array of context variables with values that can help resolve an issue.
+
+## How to use the logger
+
+1. If your class provides extensibility without class modification (by dispatching events or providing an extension system), add the logger as an extension or event listener — do not inject it into the main service.
+2. Inject the logger into the constructor of an extension or main service as a required dependency if you are free to change the class signature. Otherwise, use `LoggerAwareInterface`.
+3. In service container configuration, add the logger (`@logger`) as a required argument to the constructor or in a setter when `LoggerAwareInterface` is used:
+
+<Tabs>
+  <Tab title="Constructor injection">
+    ```yaml
+    services:
+        acme_demo.logger_aware_service:
+            class: Acme\Bundle\DemoBundle\Foo\BarLoggerAwareService
+            arguments: ['@logger']
+    ```
+  </Tab>
+  <Tab title="Setter injection">
+    ```yaml
+    services:
+        acme_demo.logger_aware_service:
+            class: Acme\Bundle\DemoBundle\Foo\BarLoggerAwareService
+            calls:
+                - [setLogger, ['@logger']]
+    ```
+  </Tab>
+</Tabs>
+
+4. Every independent component should use its own channel with the `oro_` prefix:
+
+   ```yaml
+   tags:
+       - { name: monolog.logger, channel: oro_api }
+   ```
+
+5. If `LoggerAwareInterface` was used, wrap every logger method call with a null check:
+
+   ```php
+   if (null !== $this->logger) {
+       $this->logger->debug($message, $context);
+   }
+   ```
+
+6. Messages should be simple and human-readable. Pass extra information in context variables:
+
+   ```php
+   $this->logger->debug(
+       'Authentication failure, forward triggered.',
+       ['failure_path' => $path]
+   );
+   ```
+
+7. When you need a user-friendly message on production instead of a real error, display something like "Something has gone wrong, contact the system administrator" and log the real exception to facilitate debugging. Use this approach when:
+   - A form was submitted but the expected action stopped due to an exception.
+   - The system cannot save a record due to a database error.
+   - The system fails to send a message to the queue, or the queue does not respond.
+   - The system fails to send an external request, or a third-party API responded unexpectedly.
+
+8. Preserve context. Always place logging calls next to the actions they log, in the same method or class. Avoid logging operation progress in an external class that triggers the operation.
+
+9. Use the named level methods (`debug`, `info`, `notice`, `warning`, `error`, `critical`, `alert`) rather than the generic `log()` method.
+
+## Message formatting
+
+Log messages should contain a short description of what happened. Data that defines action context should be placed in context variables (second parameter in `LoggerInterface` methods).
+
+<Warning>
+  Do not use `sprintf()` to add variables to the message. Use placeholders instead and put variables into the context. This keeps the message readable for both humans and machines.
+</Warning>
+
+**Placeholder rules:**
+
+- The message MAY contain placeholders, which implementors MAY replace with values from the context array.
+- Placeholder names MUST correspond to keys in the context array.
+- Placeholder names MUST be delimited with a single opening brace `{` and a single closing brace `}`. There MUST NOT be any whitespace between the delimiters and the placeholder name.
+- Placeholder names SHOULD be composed only of the characters `A-Z`, `a-z`, `0-9`, underscore `_`, and period `.`.
+
+## Context
+
+In the context array, you may pass additional information about the trigger event and its circumstances.
+
+**Recommendations:**
+
+- Avoid overly lengthy objects in context. Use normalization to keep only useful information.
+- Leave out any sensitive data, such as user credentials.
+- Use the `exception` key for passing the `Exception` object — this is required.
+- When adding a resource, use only the id and the information that is supposed to change as a result of the operation.
+
+<Warning>
+  Building a value for the context must neither throw an exception nor raise any PHP error, warning, or notice.
+</Warning>
+
+## Log levels
+
+<AccordionGroup>
+  <Accordion title="Emergency">
+    Use `LogLevel::EMERGENCY` when the system becomes unusable.
+  </Accordion>
+  <Accordion title="Alert">
+    Use `LogLevel::ALERT` when the situation calls for immediate action. For example, the entire website is down or the database is unavailable. Alert-level messages should wake you up — they could trigger an SMS alert or other perceptible notification.
+  </Accordion>
+  <Accordion title="Critical">
+    Use `LogLevel::CRITICAL` to register critical conditions. For example, log critical when an application component became unavailable, or when handling an unexpected exception that should not be displayed to a user (such as a 500 Internal Server Error).
+  </Accordion>
+  <Accordion title="Error">
+    Use `LogLevel::ERROR` for runtime errors that do not require immediate action but should be logged and monitored. Triggers include:
+
+    - An expected or scheduled operation was not executed (e.g., a batch action failed before processing any records; external API is not responding).
+    - An unexpected exception occurred but did not lead to user-visible errors.
+  </Accordion>
+  <Accordion title="Warning">
+    Use `LogLevel::WARNING` to capture disturbing situations that are not errors:
+
+    - Incomplete operation processing (e.g., only a portion of the batch was processed).
+    - Expected or handled exceptions that record a non-optimal or inefficient operation, for example: deprecated API usage, API misuse, actions taking longer than usual, or import data containing unknown fields the system ignores.
+  </Accordion>
+  <Accordion title="Notice">
+    Use `LogLevel::NOTICE` to record extremely significant events or high-level business operations that completed successfully. Examples:
+
+    - Import is complete
+    - Final workflow transition is complete
+    - Payment was sent successfully
+  </Accordion>
+  <Accordion title="Info">
+    Use `LogLevel::INFO` to record events of moderate significance or intermediate steps of a business process. Examples:
+
+    - User logs in
+    - Action is complete
+    - Workflow transition is complete
+    - Email is sent
+    - External API request is sent
+  </Accordion>
+  <Accordion title="Debug">
+    `LogLevel::DEBUG` provides additional detailed debug information for events that are also logged at a higher level. This information is usually logged only to `dev.log` or to the Symfony profiler.
+  </Accordion>
+</AccordionGroup>
+
+## Logging strategy: what should be logged
+
+Think of logging as building a diagnostics toolkit for a worst-case scenario — diagnosing a non-reproducible problem after it has happened, late at night, urgently.
+
+Log the following:
+
+- Business operations with detailed context for every step
+- Transitions (workflow transition, user banned, checkout completed)
+- Integration points (calls, availability, response time)
+- Resources availability (limit reached, capacity exhausted)
+- Service availability (startup, shutdown, response time)
+- Input and output (if it helps find an issue)
+
+### Logging exceptions
+
+Throw only custom exceptions extended from SPL exceptions (like `\Oro\Bundle\EntityMergeBundle\Exception\OutOfBoundsException`). For logging these, use the `DEBUG` log level.
+
+Catch SPL exception classes (like `Exception`, `OutOfBoundsException`) only when you intend to handle all exceptions in the same unified manner. Log them with `ERROR` log level and re-throw on debug mode if possible.
+
+Do not catch exceptions just for logging — Symfony handles uncaught exceptions for you.
+
+## Examples of correct exception handling
+
+<Tabs>
+  <Tab title="Constructor-injected logger">
+    ```php
+    <?php
+    // in case of injection logger to constructor
+    // do some work
+
+    catch (\Exception $e) {
+        $this->logger->error($message, ['exception' => $e]);
+        // optionally
+        $this->session->getFlashBag()->add('warning', $message);
+        // recover
+    }
+    ```
+  </Tab>
+  <Tab title="LoggerAwareInterface">
+    ```php
+    <?php
+    // in case of using LoggerAwareInterface
+    // do some work
+
+    catch (\Exception $e) {
+        if (null !== $this->logger) {
+            $this->logger->error($message, ['exception' => $e]);
+        }
+        // optionally
+        $this->session->getFlashBag()->add('warning', $message);
+        // recover
+    }
+    ```
+  </Tab>
+  <Tab title="Custom exception">
+    ```php
+    <?php
+    // do some work
+
+    catch (MyCustomExpectedException $e) {
+        $this->logger->error($message, ['exception' => $e]);
+        // recover
+    }
+    ```
+  </Tab>
+</Tabs>
+
+### Incorrect exception handling
+
+<Warning>
+  Handling exceptions without logging is incorrect:
+
+  ```php
+  <?php
+  // do some work
+  catch (Exception $e) {
+  }
+
+  <?php
+  // do some work
+  catch (Exception $e) {
+      // do some work without logging
+  }
+  ```
+</Warning>
+
+## Enable logger only in the dev environment
+
+For services that log at `INFO` level and above, including the logger as a dependency can affect production performance. Use a decorator pattern: add the logger in a Decorator of the service and replace the original service in the container at `CompilerPass` based on the environment variable and logger availability.
+
+See `Symfony\Component\Translation\LoggingTranslator`, which replaces the original `Symfony\Component\Translation\Translator` in `Symfony\Bundle\FrameworkBundle\DependencyInjection\Compiler\LoggingTranslatorPass` based on container parameters.
+
+## Avoid logging sensitive information
+
+<Warning>
+  Never log sensitive data — under any circumstances. Use data anonymizing or encryption to secure customer identity and their sensitive business-critical information.
+</Warning>

@@ -1,0 +1,125 @@
+---
+title: "Cron"
+description: "Schedule and run time-based background jobs using OroCronBundle in Oro applications."
+---
+
+Regular time-based background jobs are essential in business applications. These can include maintenance tasks (checking for updates, synchronizing data) and business-related tasks (generating reports, sending emails, or making time-based workflow transitions).
+
+OroPlatform provides `OroCronBundle` to simplify scheduling Symfony Console commands through cron jobs on UNIX systems or the Windows Task Scheduler.
+
+## How It Works
+
+`OroCronBundle` provides two interfaces:
+
+- `CronCommandScheduleDefinitionInterface` — defines the command schedule using a crontab-compatible string
+- `CronCommandActivationInterface` — defines conditional logic for whether the command should run
+
+### Two-Step Execution
+
+1. `oro:cron:definitions:load` — scans for all commands in the `oro:cron` namespace that implement `CronCommandScheduleDefinitionInterface` and saves `Schedule` entries to the database
+2. `oro:cron` — runs every minute, reads all schedules from the database, and dispatches due commands to the message queue
+
+<Note>
+  `oro:cron:definitions:load` removes all previously loaded commands from the database. Other commands that add cron schedules (such as `oro:workflow:definition:load`) must be run after it.
+</Note>
+
+## Setup and Configuration
+
+To run cron commands regularly, configure your system to execute `oro:cron` every minute.
+
+<Tabs>
+  <Tab title="UNIX/Linux">
+    Add to the crontab:
+
+    ```bash
+    */1 * * * * /path/to/php /path/to/bin/console oro:cron --env=prod > /dev/null
+    ```
+
+    Some OS flavors require a username:
+
+    ```bash
+    */1 * * * * root /path/to/php /path/to/bin/console oro:cron --env=prod > /dev/null
+    ```
+  </Tab>
+  <Tab title="Windows">
+    Use the Windows Task Scheduler (Control Panel) to run the `oro:cron` command every minute.
+  </Tab>
+</Tabs>
+
+## Create a Scheduled Command
+
+A scheduled command is a regular Symfony console command that:
+
+1. Implements `CronCommandScheduleDefinitionInterface`
+2. Uses the `oro:cron` namespace
+
+```php
+// src/Acme/Bundle/DemoBundle/Command/SomeCronCommand.php
+namespace Acme\Bundle\DemoBundle\Command;
+
+use Oro\Bundle\CronBundle\Command\CronCommandScheduleDefinitionInterface;
+use Symfony\Component\Console\Command\Command;
+use Symfony\Component\Console\Input\InputInterface;
+use Symfony\Component\Console\Output\OutputInterface;
+
+class SomeCronCommand extends Command implements CronCommandScheduleDefinitionInterface
+{
+    protected static $defaultName = 'oro:cron:acme_demo_some';
+
+    public function getDefaultDefinition(): string
+    {
+        return '5 0 * * *'; // run at 00:05 every day
+    }
+
+    protected function execute(InputInterface $input, OutputInterface $output)
+    {
+        // your command logic here
+    }
+}
+```
+
+### Register the Command in the Database
+
+After creating your cron command class, run:
+
+```bash
+php bin/console oro:cron:definitions:load
+```
+
+## Advanced Options
+
+### Conditional Activation
+
+To run a command only when certain conditions are met, implement `CronCommandActivationInterface` and add logic in the `isActive()` method:
+
+```php
+class SomeCronCommand extends Command
+    implements CronCommandScheduleDefinitionInterface, CronCommandActivationInterface
+{
+    public function isActive(): bool
+    {
+        // return true to enable, false to skip
+        return $this->someService->isFeatureEnabled();
+    }
+}
+```
+
+### Synchronous Execution
+
+By default, all cron commands are executed **asynchronously** via the message queue.
+
+To execute a command **immediately** (synchronously), implement `SynchronousCommandInterface`:
+
+```php
+use Oro\Bundle\CronBundle\Command\SynchronousCommandInterface;
+
+class SomeSyncCronCommand extends Command
+    implements CronCommandScheduleDefinitionInterface, SynchronousCommandInterface
+{
+    // This command will run directly, not via the message queue
+}
+```
+
+<Warning>
+  Synchronous commands must be well-performing. They run as background processes and should not block the execution of other scheduled commands.
+</Warning>

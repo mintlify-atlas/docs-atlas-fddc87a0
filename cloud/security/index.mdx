@@ -1,0 +1,69 @@
+---
+title: Security
+description: OroCloud security architecture — network segmentation, traffic and firewall rules, VPN access, and DDoS mitigation.
+---
+
+## Network segmentation
+
+Resources of the OroCloud environment are isolated in a dedicated GCP project or OCI subtenancy, providing complete resource segregation for each instance. The network for production deployment is divided into two subnets:
+
+### Application subnet
+
+All nodes that run Oro application components and store production data reside in the application subnet.
+
+<Tabs>
+  <Tab title="Google CDN and Load Balancing">
+    - No public IP addresses are directly connected to the application subnet. The only publicly accessible IP address points to the Google load balancer.
+    - The Oro application web server accepts connections only from the load balancer via port 80 (HTTP) and port 8080 (WebSocket).
+    - The load balancer terminates all HTTPS traffic.
+  </Tab>
+  <Tab title="Cloudflare">
+    - There are no public IP addresses accepting incoming traffic. Web servers connect to Cloudflare using an encrypted tunnel via the `cloudflared` daemon.
+    - The Oro application web server accepts connections only from the Cloudflare tunnel via port 80 (HTTP) and port 8080 (WebSocket).
+    - Cloudflare terminates all HTTPS traffic.
+  </Tab>
+</Tabs>
+
+Rules that apply to all CDN options:
+
+- Nodes in the application subnet accept connections to service-specific ports exclusively from within the application subnet.
+- Outgoing public traffic is remapped by the NAT node with a public IP address. This IP address may be added to external whitelists.
+- The NAT node does not accept incoming connections on its public interface.
+- Only the bridge host is allowed to connect to nodes in the application subnet. The bridge host has two network interfaces: one connected to the application subnet, another to the maintenance DMZ subnet.
+- The OroCloud support team accesses the application subnet via SSH (Secure Shell protocol).
+
+### Maintenance DMZ subnet
+
+The maintenance DMZ subnet is reserved exclusively for the VPN gateway node used for maintenance. This subnet shields the application subnet from potential external attacks.
+
+The OroCloud support team or your authorized IT support may access the VPN gateway via a secure OpenVPN connection. OpenVPN uses multi-factor authentication to enforce traffic protection.
+
+## Traffic and firewall rules
+
+In the application subnet, incoming traffic is allowed via:
+
+- From the Load Balancer or Cloudflare tunnel (see subnet sections above for port details)
+- From the OpenVPN bridge: via ICMP and port 22
+
+In the maintenance DMZ subnet, incoming traffic is allowed from the OpenVPN bridge only via UDP on port 31194.
+
+## Connecting via VPN
+
+The OroCloud support team provides individual maintenance access via VPN to production instance hosts for your company's authorized IT support.
+
+<Warning>
+Do not share access credentials. Sharing credentials violates information security best practices and standards, including PCI-DSS.
+</Warning>
+
+To gain access, submit a request to the Oro Inc. Support Desk. See [Connect VPN](/cloud/connect-vpn) for OS-specific connection instructions.
+
+## DDoS mitigation
+
+Cloudflare and Google Cloud Platform provide tools to prevent and defend against DDoS attacks. See the respective platform documentation for details.
+
+## What's next
+
+- [Shared Security Responsibility and Best Practices](/cloud/security/best-practices)
+- [Understanding the Shared Responsibility Model in PCI DSS v4.0.1](/cloud/security/shared-responsibility-model)
+- [OroCloud Onboarding](/cloud/onboarding/index)
+- [Maintenance Tools](/cloud/maintenance/index)

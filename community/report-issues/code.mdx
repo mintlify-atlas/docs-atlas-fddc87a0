@@ -1,0 +1,66 @@
+---
+title: "Report a source code issue"
+description: "How to report bugs and source code issues to the Oro GitHub repositories using GitHub's issue tracker."
+---
+
+We use GitHub as a bug tracker. If you find a bug in the source code or a mistake in the documentation, you can help us by submitting an issue to our GitHub repository.
+
+Before you submit your issue, search GitHub to make sure the same issue has not already been reported.
+
+- [OroPlatform issue tracker](https://github.com/oroinc/platform/issues?q=)
+- [OroCommerce issue tracker](https://github.com/orocommerce/orocommerce/issues?q=)
+- [OroCRM issue tracker](https://github.com/oroinc/crm/issues?q=)
+
+<Warning>
+  **Reporting security issues:** Responsible disclosure is the industry best practice. Use the [security issue reporting procedure](/community/report-issues/security) to report security issues. Never post security issues publicly.
+</Warning>
+
+## Best practice
+
+Providing the following information increases the chances of your issue being dealt with quickly:
+
+- A clear summary of the issue in the title.
+- An unambiguous set of steps describing how to reproduce the issue.
+- Details about your environment:
+  - Version of the product (is it master? the latest stable version?)
+  - Extensions you have installed and any customizations
+  - Server operating system (Windows, Ubuntu, Oracle Linux, RHEL, Fedora, other Linux) — version and bitness (32-bit, 64-bit)
+  - PHP version
+  - Database (PostgreSQL) version
+  - Web-server (Apache, Nginx) version and how PHP is set up (as a module, or PHP-FPM)
+  - Client operating system (Windows, Linux, macOS, iOS, Android) version
+  - Client browser and version
+- A screenshot or multiple screenshots of the user interface.
+- Relevant excerpts from the web-server and application log files.
+
+## Example of a well-defined issue
+
+<AccordionGroup>
+  <Accordion title="Example: Address fields inconsistency" defaultOpen={true}>
+    **Title:** Inconsistent display of address fields when adding address to the contact.
+
+    **Description:** While adding a new address to the contact, some fields in the new address form become mandatory, while all the fields are optional in the initial address form.
+
+    **Steps to reproduce:**
+
+    1. Navigate to **Customers > Contacts** in the main menu.
+    2. Choose any contact and open its edit page.
+    3. Proceed to the **Addresses** section and click **+Add**.
+    4. A new form will appear. Compare the initial form and the new one.
+
+    **Expected result:** The new form should be the same as the initial one.
+
+    **Actual result:** Country, Street, City, and Zip/Postal Code fields are mandatory in the new form.
+
+    **Environment:** Win10 64x, Firefox 50.1.0
+
+    **Screenshot:** *(attach a screenshot showing the difference between the forms)*
+  </Accordion>
+</AccordionGroup>
+
+## See also
+
+- [Report a security issue](/community/report-issues/security)
+- [Report a documentation issue](/community/report-issues/doc)
+- [Report a translation issue](/community/report-issues/translation)
+- [Contribute code](/community/contribute/index)

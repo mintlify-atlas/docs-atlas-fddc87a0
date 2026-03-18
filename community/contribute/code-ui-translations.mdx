@@ -1,0 +1,112 @@
+---
+title: "Contribute to translations"
+description: "How to join the Oro translation team on Crowdin and contribute UI translations for OroCommerce, OroCRM, and OroPlatform."
+---
+
+Oro applications support localization and internationalization for multiple languages and locales. All strings that may be translated are defined in bundle translation domain files and are exposed via [Crowdin](https://crowdin.com/join) to enable collaborative translation efforts.
+
+To contribute a translation into your native language:
+
+<Steps>
+  <Step title="Join the translation team">
+    Sign up or sign into Crowdin and request to join the OroCommerce translation project.
+  </Step>
+  <Step title="Submit your translations">
+    Select the target language, choose the YAML file you want to contribute to, and submit your translations.
+  </Step>
+  <Step title="Wait for approval">
+    Your translation will be queued for proofreading. Other translators can vote for it. Once approved, it is marked with a green check mark.
+  </Step>
+  <Step title="Enable the language in your Oro application">
+    Ensure that synchronization is enabled for the target language in your application's language settings.
+  </Step>
+</Steps>
+
+[Contact the Oro translation team](#contact-oro-translation-team) if you face any issues, such as your translation not appearing in the Oro application after approval.
+
+## Join the translation team
+
+<Steps>
+  <Step title="Sign into Crowdin">
+    Open [Crowdin](https://crowdin.com/join) in your browser. Sign in using your GitHub or social network account (Facebook, Google+, Twitter).
+
+    Alternatively, create a new Crowdin account: enter your email, username, and password, then click **Create account**. Follow the confirmation email link to activate your account.
+  </Step>
+  <Step title="Open the OroCommerce project">
+    Open the [OroCommerce project](https://crowdin.com/project/orocommerce) on Crowdin.
+
+    <Note>
+      To offer translations for OroCRM and OroPlatform, use their dedicated projects: [OroCRM](https://crowdin.com/project/oro-crm) and [OroPlatform](https://crowdin.com/project/oro-platform).
+    </Note>
+  </Step>
+  <Step title="Select the target language">
+    Select the target language for OroCommerce translation and click **Join** next to the message: "You must join the translators team to be able to participate in this project".
+  </Step>
+  <Step title="Submit your join request">
+    Type the reason for joining the translation team (for example, "As a developer, I would like to enable Korean translation for OroCommerce and my customization") and click **Join**.
+  </Step>
+  <Step title="Await approval">
+    Your request will be reviewed by the Oro support team. Upon approval, you will receive an email from Crowdin with an invitation to start contributing.
+  </Step>
+</Steps>
+
+## Submit your translations
+
+<Steps>
+  <Step title="Open the translation project">
+    Click **Get Involved** in the confirmation email from Crowdin, or open the [OroCommerce project](https://crowdin.com/project/orocommerce) directly.
+  </Step>
+  <Step title="Select the target language">
+    Select the target language (for example, Korean).
+
+    Translations are stored in YAML files organized by bundles (e.g., `OroAlternativeCheckoutBundle`, `OroCatalogBundle`) and by groups (e.g., `messages`, `jsmessages`).
+  </Step>
+  <Step title="Select the file and submit">
+    Select the YAML file with the translations you would like to contribute to and submit your translation. For more information on using Crowdin, see the [Crowdin tutorial](https://support.crowdin.com/crowdin-intro/).
+  </Step>
+</Steps>
+
+After you submit a translation, it will be queued for proofreading. Other translators can vote for it.
+
+When a translation is approved, it is merged (published) to the Oro application translations once a day and becomes available in the application's language settings. To open the language settings, navigate to **System > Configuration > Language Settings** in the main menu.
+
+## Update translation in your Oro application
+
+<Steps>
+  <Step title="Navigate to Languages">
+    In the main menu, navigate to **System > Localization > Languages**.
+  </Step>
+  <Step title="Add the language if needed">
+    If your target language is not listed, click **Add Language** at the top right corner. Select the target language from the available list in the popup dialog and click **Add Language**.
+  </Step>
+  <Step title="Install translations">
+    Import the system elements translation from the [Crowdin](https://crowdin.com/join) project by clicking the download icon at the end of the row, then click **Install** in the popup form.
+
+    The import is available if the **Updates** column status is **Can be installed**, which means the corresponding translation has been provided on Crowdin.
+  </Step>
+  <Step title="Enable the language">
+    If the status for your target language is *Disabled*, click the **Enable** icon at the end of the row.
+  </Step>
+  <Step title="Update existing translations">
+    If you see *Update is available* in the **Updates** column, click **Update** at the end of the row to pull the latest translations from the Crowdin project.
+  </Step>
+</Steps>
+
+## Contact Oro translation team
+
+Use the [contact](https://crowdin.com/messages/create/12416174/21370) link in the **Owner** section on the [OroCommerce project](https://crowdin.com/project/orocommerce) in Crowdin to report translation-related issues.
+
+Contact us from Crowdin if:
+
+- Your translation has been marked as approved for over one day but has not appeared in the Oro application.
+- Your translation is still not approved after more than seven days of review.
+- You would like to help proofread a target language.
+- You have any other questions and issues related to translations that are not covered in Oro documentation and the Crowdin tutorial.
+
+## See also
+
+- [Version control](/community/contribute/code-version-control)
+- [Code style](/community/contribute/code-style)
+- [Contribute to documentation](/community/contribute/documentation)
+- [Report a translation issue](/community/report-issues/translation)
+- [Report a security issue](/community/report-issues/security)

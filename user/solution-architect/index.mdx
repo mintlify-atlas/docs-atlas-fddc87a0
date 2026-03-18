@@ -1,0 +1,50 @@
+---
+title: "Solution Architecture"
+description: "A thorough overview of OroCommerce application concepts, architectural framework, and key integration points for successful deployment."
+---
+
+The Solution Architecture guide offers a thorough overview of the application concepts, architectural framework, and key integration points that are essential for the successful deployment and integration of the OroCommerce application. It explores the necessary cloud services and infrastructure components needed for a smooth and efficient implementation process.
+
+<CardGroup cols={2}>
+  <Card title="Concepts" icon="lightbulb">
+    An overview of OroCommerce's key features covering back-office vs storefront, access control, product catalog management, pricing, inventory, customer handling, and sales flow.
+  </Card>
+  <Card title="Integration Points" icon="arrows-left-right">
+    OroCommerce's integration capabilities, detailing available interfaces, common use cases, real-world examples, and their impact on user experience.
+  </Card>
+  <Card title="Cloud and Infrastructure" icon="cloud">
+    OroCommerce's deployment architecture, infrastructure services, deployment and environment types, network segmentation, and security measures.
+  </Card>
+</CardGroup>
+
+## Key platform concepts
+
+OroCommerce is built around a set of core concepts that work together to provide a comprehensive B2B eCommerce platform.
+
+### Back-office vs storefront
+
+The application provides two distinct scopes of access:
+
+| | Back-Office | Storefront |
+|---|---|---|
+| Primary role(s) | Administrator, Seller, Sales Representative, Marketing Manager | Buyer |
+| User entity | User | Customer User |
+| Company entity | Business Unit | Customer |
+| Organization entity | Organization | Website |
+| Templating | Twig templates | Layout engine + Twig templates |
+
+### Sales flow
+
+The primary sales flow in OroCommerce moves through five key entities: **Shopping List** → **Request for Quote (RFQ)** → **Quote** → **Checkout** → **Order**. These entities can be converted into each other using various transitions at the storefront and back-office.
+
+### Versioning
+
+OroCommerce uses a `MAJOR.MINOR.PATCH` version numbering scheme:
+
+- **LTS (Long-Term Support)** — Released once a year, supported for 36 months. Recommended for general use.
+- **Preview** — Released a few months before a planned LTS release for early compatibility testing.
+- **Patch** — Released every few weeks with bug fixes, security patches, and minor improvements.
+
+<Note>
+  For long-term stability, upgrade from one LTS version to the next. Apply patch releases to stay current without frequent major upgrades.
+</Note>

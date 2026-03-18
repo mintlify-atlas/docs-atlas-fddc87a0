@@ -1,0 +1,92 @@
+---
+title: Error Processing and Log Monitoring
+description: How to use Google Cloud Error Reporting and Logs Explorer to monitor errors, analyze root causes, and troubleshoot performance issues in OroCloud.
+---
+
+Proper monitoring practice prevents bugs from heavily impacting your production environment. Oro recommends using [Google Cloud Platform Error Reporting](https://console.cloud.google.com/errors) and [Logs Explorer](https://cloud.google.com/logging/docs/view/overview) to identify slow application requests, analyze root causes, and set up notifications for potential errors.
+
+## Error handling
+
+Google Cloud's Error Reporting identifies and helps you understand application errors by aggregating and displaying errors produced in your running cloud services.
+
+The following error reporting features are available:
+
+<AccordionGroup>
+  <Accordion title="View errors">
+    View errors on the Error Reporting page of your GCP Console. Errors with the same root cause are grouped together. Each error group shows:
+
+    - Resolution status
+    - Occurrence count
+    - Affected users
+    - Error message
+    - First and last seen timestamps
+    - Response code
+
+    See [Viewing Errors](https://cloud.google.com/error-reporting/docs/viewing-errors) and [How Errors are Grouped](https://cloud.google.com/error-reporting/docs/grouping-errors) in Google's documentation.
+  </Accordion>
+  <Accordion title="Set up notifications">
+    Configure alerts to receive notifications when an error occurs in your project or when errors exceed their normal frequency.
+
+    Set up alerts so your team is informed immediately when issues occur in production.
+  </Accordion>
+  <Accordion title="Change resolution statuses">
+    Manage and filter errors by status:
+
+    - **Open** — Initial state of all error groups
+    - **Acknowledged** — Errors being processed to determine action
+    - **Resolved** — Considered fixed; reopens automatically if the error occurs again
+    - **Muted** — Does not appear in the error list
+  </Accordion>
+  <Accordion title="Link error groups to issues">
+    Link error groups to issues in third-party applications (e.g., Jira) using the bug report icon next to the Response Column of each error group row.
+  </Accordion>
+  <Accordion title="Filter errors">
+    Filter, sort, and restrict errors using text matching or filtering by resolution status. You can view errors from specific logs under **All Services**.
+  </Accordion>
+</AccordionGroup>
+
+## Log monitoring
+
+OroCloud uses [Logs Explorer](https://cloud.google.com/logging/docs/view/overview) to collect logs from all system components. All logs are available via the GCP Console, grouped per host and type.
+
+Available logs include:
+
+- **`app prod`** and **`consumer`** — application-specific logs
+- **`naxsi-error`**, **`nginx-error`** — component-specific error logs
+- **`php-fpm access`** — logs execution time (`exectime`), URI (`request_uri`), and process identifier (`pid`). Requests with execution time over 5 seconds are logged as warnings.
+- **`php-fpm slow`** — traces for slow requests, used to identify root causes of performance issues
+- **`pgsql`** — database slow query logs
+
+### Working with logs
+
+A typical setup has two application hosts handling all web traffic. Use the host selector in the GCP Console to choose a specific host.
+
+To trace a slow request:
+
+<Steps>
+  <Step title="Find the slow request in php-fpm access log">
+    Identify the request using execution time (`exectime`) and find its process identifier (`pid`).
+  </Step>
+  <Step title="Use the PID to find the trace">
+    Use the PID to find the corresponding trace in the `php-fpm slow` log and identify the root cause of the slowness.
+  </Step>
+  <Step title="Check database slow queries">
+    For database-related issues, check `pgsql` host logs for slow query information.
+  </Step>
+</Steps>
+
+<Tip>
+You can filter all logs by source, level, time, and host.
+</Tip>
+
+### Adding custom fields to log summary lines
+
+Add custom fields to log summary lines to highlight frequently needed information at the beginning of each line:
+
+1. Expand a log entry in the Logs Explorer
+2. In the JSON representation, click on the required field
+3. Select **Add field to summary line**
+
+Once added, the field appears highlighted in the summary line whenever it is available for a log entry. You can add multiple custom fields and manage them via the **Viewing Options** menu.
+
+For more details, see Google's [Custom Fields](https://cloud.google.com/logging/docs/view/overview#custom-fields) documentation.

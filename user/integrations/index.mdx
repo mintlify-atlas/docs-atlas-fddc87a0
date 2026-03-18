@@ -1,0 +1,81 @@
+---
+title: "Integrations"
+description: "Pre-built and custom integration options for connecting OroCommerce with third-party systems and services."
+---
+
+At Oro, we understand that every business is unique, which is why we offer a wide range of integration options to meet your specific needs. Our integration capabilities are flexible and can be customized to fit the requirements of your business.
+
+Oro offers a comprehensive integration framework that encompasses two distinct types: **pre-built integrations** and **custom integrations**.
+
+<Note>
+  Contact [Oro support](https://oroinc.com/contact-us/) for more information on available integration options. You can also visit the [Oro extensions store](https://extensions.oroinc.com/) to explore other integrations and extensions.
+</Note>
+
+## Pre-built integrations
+
+Pre-built integrations provide a turnkey solution to seamlessly connect with services within the commerce ecosystem. They offer easy connectivity to popular platforms such as payment gateways, shipping providers, CRM systems, and more. Most of these integrations come pre-configured, enabling quick and effortless setup without the complexities of custom development.
+
+<CardGroup cols={2}>
+  <Card title="AI Integrations" icon="sparkles">
+    Connect OroCommerce with AI services for content generation, search, and intelligent automation.
+  </Card>
+  <Card title="CRM and Marketplace" icon="building-2">
+    Integrate with CRM systems and marketplace platforms to unify customer and sales data.
+  </Card>
+  <Card title="Customer Support" icon="headphones">
+    Connect with customer support platforms to manage tickets and conversations from OroCommerce.
+  </Card>
+  <Card title="ERP Integrations" icon="server">
+    Sync customers, products, inventory, orders, and invoices with ERP systems such as SAP.
+  </Card>
+  <Card title="Marketing Integrations" icon="megaphone">
+    Connect email marketing, campaign, and analytics platforms to your OroCommerce store.
+  </Card>
+  <Card title="Payment Integrations" icon="credit-card">
+    Integrate payment gateways such as Stripe, PayPal, and Authorize.Net for storefront checkout.
+  </Card>
+  <Card title="Shipping Integrations" icon="truck">
+    Connect shipping carriers such as FedEx, UPS, and USPS to calculate real-time shipping rates.
+  </Card>
+  <Card title="PIM Integrations" icon="layers">
+    Sync product information from Product Information Management systems into OroCommerce.
+  </Card>
+  <Card title="E-Procurement" icon="file-search">
+    Enable eProcurement integrations for EDI, OMS, and purchasing system connectivity.
+  </Card>
+  <Card title="Reporting and BI" icon="bar-chart">
+    Connect business intelligence and reporting platforms for advanced analytics and dashboards.
+  </Card>
+  <Card title="Miscellaneous" icon="puzzle">
+    Additional pre-built integrations for LDAP, Google, and other third-party services.
+  </Card>
+</CardGroup>
+
+## Custom integrations
+
+Oro also empowers you to create custom integrations tailored to your specific needs. Custom integrations can be built to connect with any required system, allowing businesses to integrate OroCommerce with unique applications, databases, or external services.
+
+<CardGroup cols={2}>
+  <Card title="Oro API" icon="code" href="/api/index">
+    Use OroCommerce's REST API and JSON:API to build custom bidirectional integrations with any system.
+  </Card>
+  <Card title="Import and Export" icon="arrow-left-right">
+    Exchange data with external systems using file-based import and export workflows via SFTP.
+  </Card>
+  <Card title="OroIntegrationBundle" icon="box">
+    Build custom integration modules using OroIntegrationBundle for scheduled data synchronization.
+  </Card>
+</CardGroup>
+
+## Integration interfaces comparison
+
+The table below summarizes the four standard OroCommerce integration points and their key characteristics.
+
+| | Integration Modules | API | DB Replica | Files Exchange |
+|---|---|---|---|---|
+| Data flow | Two-way | Two-way | One-way to 3rd party | Two-way |
+| Initiated by | OroCommerce | 3rd party | 3rd party | 3rd party |
+| Security | Credentials, SSL, OAuth | HTTPS, OAuth, WSSE, ACL | VPN, credentials | SFTP, credentials |
+| Data format | Integration-specific | REST, JSON:API, GraphQL | DBMS-specific | SFTP |
+| Processing | sync / async | sync / async | sync | async |
+| Availability | Out-of-the-box / On-demand | Out-of-the-box | On-demand | On-demand |

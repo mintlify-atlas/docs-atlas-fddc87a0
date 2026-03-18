@@ -1,0 +1,36 @@
+---
+title: Scheduled Tasks
+description: How to configure and manage cron (scheduled) tasks for your OroCloud environment using orocloud.yaml.
+---
+
+Scheduled (cron) tasks can be configured in the `orocloud.yaml` file:
+
+```yaml
+---
+orocloud_options:
+  schedule:
+    'schedule1':
+      command: 'orocloud-cli app:console "about"'
+      minute: '*/5'
+      hour: '8,12,16'   # in UTC timezone
+      month: '1-3'
+      monthday: '*'
+      weekday: '*'
+```
+
+## Configuration reference
+
+- **`schedule`** — a hash where the key is the scheduled task name and the value is the task configuration.
+
+| Field | Description | Allowed values | Default |
+|-------|-------------|----------------|---------|
+| `command` | The command to execute | Any valid `orocloud-cli` command | — |
+| `minute` | Execution minute | `0–59`, `*/x` | `*` (every minute) |
+| `hour` | Execution hour (UTC) | `0–23`, `*/x` | `*` (every hour) |
+| `month` | Execution month | `1–12`, `*/x` | `*` (every month) |
+| `monthday` | Day of the month | `1–31`, `*/x` | `*` (every day) |
+| `weekday` | Day of the week | `0–7` (0 and 7 = Sunday), `*/x` | `*` (every day) |
+
+<Note>
+All times are in UTC timezone. Any valid expression from [Crontab Guru](https://crontab.guru) is allowed.
+</Note>

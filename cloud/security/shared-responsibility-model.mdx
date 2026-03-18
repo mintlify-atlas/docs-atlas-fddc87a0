@@ -1,0 +1,117 @@
+---
+title: Shared Responsibility Model (PCI DSS v4.0.1)
+description: How PCI DSS v4.0.1 responsibilities are divided between the IaaS platform, Oro Inc., customers, and system integrators in OroCloud.
+---
+
+As a service provider, Oro Inc. enables its customers to achieve PCI DSS v4.0.1 compliance by delivering secure hosting and application services through Infrastructure-as-a-Service (IaaS) platforms such as Google Cloud Platform (GCP) and Oracle Cloud Infrastructure (OCI).
+
+Oro Inc. formally defines its Shared Responsibility Model in the [Shared Responsibility Matrix](https://static.oroinc.com/orohive/orocloud_shared_responsibilities_matrix_2025.pdf).
+
+## Responsible parties
+
+The matrix outlines which PCI DSS controls are managed by:
+
+| Party | Role |
+|-------|------|
+| **IaaS Platform** | Google Cloud Platform or Oracle Cloud Infrastructure, depending on which is used as the IaaS provider for the specific customer |
+| **Oro** | Develops the OroCommerce application, deploys it into an Oro-managed cloud instance, and supports it throughout the service lifecycle |
+| **Customer** | Responsible for PCI DSS-compliant processes and procedures covering the customer's personnel and systems in scope, including those connected to the OroCommerce instance |
+| **System Integrator** | The organization responsible for development and support of OroCommerce customizations. Can be Oro, a third-party vendor, an Oro Partner, or the Customer |
+
+## Requirement 11.6.1: Change and tamper detection in payment pages
+
+PCI DSS v4.0.1 Requirement 11.6.1 mandates that organizations:
+
+- Detect unauthorized modifications to HTTP headers and the content of payment pages as received by the consumer's browser.
+- Generate alerts when such changes are detected, enabling timely incident response.
+
+Although Oro Inc. does not control the customer's final payment page, Oro supports this requirement by:
+
+- Providing best practice guidance and architectural recommendations for secure client-side integrations
+- Assisting customers with tools to monitor and verify the integrity of scripts and third-party components in browser-based payment forms
+- Encouraging customers to implement Content Security Policy (CSP), Subresource Integrity (SRI), and real-time change detection
+
+## PCI DSS 4.0 compliance with Cloudflare Page Shield
+
+OroCloud addresses PCI DSS 4.0 requirements 6.4.3 and 11.6.1 by using Cloudflare Page Shield on your OroCommerce application. Page Shield continuously monitors scripts running on your site and alerts you to any unexpected script activity.
+
+### What Page Shield does
+
+Cloudflare Page Shield is a client-side security solution that:
+
+- Automatically captures an inventory of all scripts running on your site
+- Tracks all connections those scripts make
+- Triggers alert notifications when a new script is detected, an existing script's code changes, or a script is identified as malicious
+
+### Payment pages in scope
+
+This procedure applies to payment pages matching the pattern `/customer/checkout/*`.
+
+<Note>
+Custom applications may have additional payment pages outside the standard OroCommerce checkout flow. These must also be reviewed and maintained in the script inventory.
+</Note>
+
+### Roles and responsibilities
+
+| Party | Responsibility |
+|-------|----------------|
+| **Cloudflare** | Delivers the Page Shield technology |
+| **OroCloud** | Manages Page Shield configuration, CSP headers, dashboard access, and alert notification preferences |
+| **Client** | Maintains inventory justification records, receives alerts, and manages approvals for script additions, changes, and removals |
+
+### Enabling Page Shield
+
+To enable Page Shield, create a request through the Oro customer support portal with:
+
+- The domain URL where Page Shield should be activated
+- Email addresses of users who should receive script alert notifications
+- A list of domains from which scripts are allowed to load (the CSP allowlist)
+
+The default allowlist includes:
+
+```
+https://*.stripe.com
+https://*.stripe.network
+https://*.paypal.com
+https://*.authorize.net
+https://r.orocrm.com
+https://www.googletagmanager.com
+https://www.google-analytics.com
+```
+
+Additional domains must be reviewed and explicitly added to the CSP via a support request.
+
+### Responding to Page Shield alerts
+
+You will receive email notifications for:
+
+- New script detected
+- Script content change
+- Malicious script detected
+
+<Steps>
+  <Step title="Review the alert details">
+    Examine the alert email to understand which script was detected or changed.
+  </Step>
+  <Step title="Assess if the change was expected">
+    Verify whether the alert coincides with a planned deployment or other known storefront changes. A new release is the most common reason for expected script change alerts.
+  </Step>
+  <Step title="Act on malicious or unexpected alerts">
+    If the script is unexpected or malicious, escalate immediately for investigation.
+  </Step>
+  <Step title="Update the script inventory">
+    If the change is expected and the inventory was not updated during release preparation, update the payment page scripts inventory now.
+  </Step>
+</Steps>
+
+<Note>
+Alerts are not triggered when scripts are **removed** from the payment page. Update the inventory manually when removing scripts to maintain compliance with PCI DSS 6.4.3.
+</Note>
+
+### Maintaining the payment page script inventory
+
+<Warning>
+Pay close attention to your Google Tag Manager (GTM) configuration. GTM allows loading new scripts dynamically, which may introduce scripts onto payment pages without direct code changes. Any script introduced through GTM must be tracked and included in your script inventory.
+</Warning>
+
+For more information, see the [Page Shield–PCI DSS mapping guide](https://developers.cloudflare.com/page-shield/reference/pci-dss/).

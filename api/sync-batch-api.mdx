@@ -1,0 +1,163 @@
+---
+title: "Synchronous Batch API"
+description: "Create or update multiple entities synchronously and atomically in a single Oro API request using the X-Mode: sync header."
+---
+
+The Synchronous Batch API provides a way to create or update a list of entities of the same type via one API request. Unlike the [asynchronous Batch API](/api/batch-api), synchronous requests are:
+
+- **Processed in order** — records are handled in the order they appear in the request.
+- **Atomic** — all records succeed or all records fail together.
+
+<Note>
+  The maximum number of entities that can be processed synchronously is limited to **100 primary entities** and **50 included entities** by default. Administrators can change these limits.
+</Note>
+
+<Note>
+  If the request exceeds the configured processing timeout (default: 25 seconds), it will automatically fall back to asynchronous processing via the [Batch API](/api/batch-api).
+</Note>
+
+## Usage
+
+The API resources and input data format are the same as for the asynchronous Batch API. To use synchronous processing, add the `X-Mode: sync` request header.
+
+```http
+PATCH /api/accounts HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+X-Mode: sync
+```
+
+The response contains all entities from the request in the same order as the request.
+
+<Note>
+  Primary entity identifiers from the request are returned in the `dataId` meta attribute. Included entity identifiers are returned in the `includeId` meta attribute. Use these to match entities between request and response.
+</Note>
+
+## Example
+
+**Request**
+
+```http
+PATCH /api/accounts HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+X-Mode: sync
+```
+
+**Request body**
+
+```json
+{
+  "data": [
+    {
+      "type": "accounts",
+      "id": "account_1",
+      "attributes": {
+        "name": "Account 1"
+      },
+      "relationships": {
+        "contacts": {
+          "data": [
+            {"type": "contacts", "id": "contact_1"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "accounts",
+      "id": "account_2",
+      "attributes": {
+        "name": "Account 2"
+      },
+      "relationships": {
+        "contacts": {
+          "data": [
+            {"type": "contacts", "id": "contact_2"}
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "contacts",
+      "id": "contact_1",
+      "attributes": {
+        "primaryEmail": "contact1@example.com"
+      }
+    },
+    {
+      "type": "contacts",
+      "id": "contact_2",
+      "attributes": {
+        "primaryEmail": "contact2@example.com"
+      }
+    }
+  ]
+}
+```
+
+**Response**
+
+```json
+{
+  "data": [
+    {
+      "type": "accounts",
+      "id": "101",
+      "meta": {
+        "dataId": "account_1"
+      },
+      "attributes": {
+        "name": "Account 1"
+      },
+      "relationships": {
+        "contacts": {
+          "data": [
+            {"type": "contacts", "id": "1001"}
+          ]
+        }
+      }
+    },
+    {
+      "type": "accounts",
+      "id": "102",
+      "meta": {
+        "dataId": "account_2"
+      },
+      "attributes": {
+        "name": "Account 2"
+      },
+      "relationships": {
+        "contacts": {
+          "data": [
+            {"type": "contacts", "id": "1002"}
+          ]
+        }
+      }
+    }
+  ],
+  "included": [
+    {
+      "type": "contacts",
+      "id": "1001",
+      "meta": {
+        "includeId": "contact_1"
+      },
+      "attributes": {
+        "primaryEmail": "contact1@example.com"
+      }
+    },
+    {
+      "type": "contacts",
+      "id": "1002",
+      "meta": {
+        "includeId": "contact_2"
+      },
+      "attributes": {
+        "primaryEmail": "contact2@example.com"
+      }
+    }
+  ]
+}
+```

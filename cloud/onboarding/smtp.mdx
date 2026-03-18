@@ -1,0 +1,37 @@
+---
+title: SMTP Setup
+description: How to set up Oro's SMTP relay for your OroCloud application to ensure reliable email delivery to customers.
+---
+
+Any Oro application hosted on OroCloud can use an SMTP server maintained by Oro to send emails to your customers. All Oro applications on the OroCloud are provided with a pre-configured SMTP server.
+
+To ensure reliable delivery of emails from the Oro application to end-users, complete the following steps:
+
+<Steps>
+  <Step title="Verify email configuration">
+    Verify that the sender email addresses for notifications and campaigns match your domain.
+
+    Check the global email configuration settings in the Oro application back-office to ensure sender addresses use your domain.
+  </Step>
+  <Step title="Request Oro support for assistance">
+    Create a support ticket at [Oro Inc. Support Desk](https://magecore.atlassian.net/servicedesk/customer/portal/2). When creating the ticket, provide the domain name(s) you use as the sender domain.
+
+    Oro support will provide you with the information about DNS record changes required to authenticate the Oro SMTP relay as a legitimate SMTP server for your domain(s).
+  </Step>
+  <Step title="Configure DNS to authorize the Oro SMTP relay">
+    Make the DNS record modifications provided by Oro support. These modifications authenticate the Oro SMTP relay as a legitimate SMTP server, which is necessary because modern email recipient servers filter emails to spam if the sender server is not authorized for the sender's domain.
+
+    You will need administrative access to your DNS management tool. Alternatively, transfer the instructions to the person responsible for DNS support in your organization.
+
+    <Note>
+    Allow up to 48 hours for the DNS changes to take effect.
+    </Note>
+  </Step>
+  <Step title="Test your configuration">
+    Once you have completed configuring your SMTP server settings and modified your DNS record, you can start sending emails from the Oro application.
+
+    <Tip>
+    Oro recommends testing email distribution using a small test batch of addresses before running large marketing campaigns. Verify that your emails reach recipients without being marked as spam. Oro support will assist if you have any issues.
+    </Tip>
+  </Step>
+</Steps>

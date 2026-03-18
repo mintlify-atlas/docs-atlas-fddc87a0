@@ -1,0 +1,156 @@
+---
+title: Commerce Bundles
+description: Reference documentation for OroCommerce-specific bundles covering catalog, pricing, checkout, payments, promotions, storefront, SEO, and more.
+---
+
+OroCommerce bundles provide the e-commerce layer built on top of OroPlatform. These bundles handle everything from product catalog management to checkout workflows, payment processing, tax calculation, and storefront presentation.
+
+<Note>
+  Some bundles are only available in the **Enterprise edition** of OroCommerce. These are noted individually in their descriptions.
+</Note>
+
+## Address and Validation
+
+<CardGroup cols={2}>
+  <Card title="AddressValidationBundle" icon="map-pin">
+    Implements an address validation feature that uses address validation aware integrations to find address suggestions for entered addresses and present them to the user.
+  </Card>
+</CardGroup>
+
+## Catalog and Products
+
+<CardGroup cols={2}>
+  <Card title="CatalogBundle" icon="folder-tree">
+    Defines the master catalog and the categories that structure products in OroCommerce. Provides the ability to manage categories and assign products to them.
+  </Card>
+  <Card title="ProductBundle" icon="box">
+    Adds the Product entity to OroCommerce, providing UI for back-office users to create and manage simple or configurable products and product brands. Enables configuration of product presentation in the storefront via the system configuration menu.
+  </Card>
+  <Card title="InventoryBundle" icon="warehouse">
+    Enables back-office users to specify and manage current inventory levels for every product and set up a threshold for low inventory status. Low inventory highlights add status messages to products when their quantity drops below the configured threshold.
+  </Card>
+  <Card title="WarehouseBundle" icon="building-2">
+    Provides advanced inventory level management for products across multiple warehouses. Inventory levels can be displayed in the storefront, managed in the back-office, and integrated into search, datagrid results, shopping list, checkout, and product view pages.
+  </Card>
+  <Card title="CustomerRecommendationBundle" icon="sparkles">
+    Enterprise edition only. Adds two features to boost full-text search results using customer history: recommendations based on customer actions and by total product revenue.
+  </Card>
+</CardGroup>
+
+## Checkout and Orders
+
+<CardGroup cols={2}>
+  <Card title="CheckoutBundle" icon="shopping-cart">
+    Enables checkout workflows in the OroCommerce storefront to collect all necessary information from the customer when creating an order. Allows administrators to switch between single-page and multi-step checkout workflows using the system workflow management UI.
+  </Card>
+  <Card title="OrderBundle" icon="package">
+    Adds the Order entity to OroCommerce. Enables back-office users and customer users in the storefront to create and manage orders. Also adds the Previously Purchased Products functionality.
+  </Card>
+  <Card title="ShoppingListBundle" icon="list">
+    Adds the ShoppingList entity to OroCommerce and provides UI to create, view, and manage shopping lists in the storefront and back-office.
+  </Card>
+</CardGroup>
+
+## CMS and Content
+
+<CardGroup cols={2}>
+  <Card title="CMSBundle" icon="file-text">
+    Adds content management features to the Oro application. Enables back-office users to create and modify CMS pages and customize the customer login page. Enables developers to create content blocks and content widgets.
+  </Card>
+  <Card title="WebCatalogBundle" icon="sitemap">
+    Enables back-office administrators to set different structure and content of the storefront for individual customers, customer groups, or all website visitors by combining product pages, category pages, system pages, and product collections into custom catalogs.
+  </Card>
+  <Card title="RedirectBundle" icon="external-link">
+    Enables slug management for product, category, brand, and landing pages in the OroCommerce storefront. Provides administrators the ability to configure automatic slug generation and allows content managers to modify slugs manually.
+  </Card>
+  <Card title="SEOBundle" icon="search">
+    Provides CLI to generate sitemap.xml and robots.txt files. Enables back-office administrators to configure sitemap generation options. Provides UI for content managers to set localized SEO meta tags (title, description, keywords) for products, categories, content nodes, and CMS pages.
+  </Card>
+</CardGroup>
+
+## Customers
+
+<CardGroup cols={2}>
+  <Card title="CustomerBundle" icon="users">
+    Enables B2B-customer-related features in Oro applications. Provides UI to manage B2B customers, customer groups, customer users, and customer user roles in both the back-office and storefront. Allows administrators to configure B2B customer settings per system, organization, and website.
+  </Card>
+  <Card title="ConsentBundle" icon="clipboard-check">
+    Extends the customer registration, checkout, and RFQ submission processes to allow collection of mandatory and optional consents. Provides admin UI to create and manage consents and control their visibility. The entire functionality can be disabled via a feature toggle.
+  </Card>
+  <Card title="CookieConsentBundle" icon="cookie">
+    Implements a GDPR-compliant cookie consent banner for the OroCommerce storefront. Informs website visitors about cookie usage categories and allows them to choose which cookies to accept.
+  </Card>
+</CardGroup>
+
+## Frontend and Storefront
+
+<CardGroup cols={2}>
+  <Card title="FrontendBundle" icon="globe">
+    Enables the storefront for customer interaction in the Oro application. The storefront complements the back-office UI that is available only to company employees.
+  </Card>
+  <Card title="FrontendPdfGeneratorBundle" icon="file-down">
+    Extends PDF generation functionality provided by OroPdfGeneratorBundle. Provides the ability to generate and download PDF documents in the storefront using the storefront route for URL generation.
+  </Card>
+  <Card title="CommerceMenuBundle" icon="menu">
+    Uses OroNavigationBundle features to enable navigation menus in the Oro application storefront. Allows admin users to configure menu items on the global level, for individual customers, and for customer groups.
+  </Card>
+  <Card title="MultiWebsiteBundle" icon="layout-grid">
+    Enterprise edition only. Allows for management of multiple websites in a single OroCommerce storefront, enabling different content, pricing, and configuration per website.
+  </Card>
+  <Card title="SalesFrontendBundle" icon="smartphone">
+    Provides integration with the headless Field Sales application. Enables the Back-Office Web API during installation, and generates private and public RSA keys required by the OAuth2 server.
+  </Card>
+  <Card title="SellerDashboardBundle" icon="layout-dashboard">
+    Enterprise edition only. Provides a Seller Dashboard type to the dashboards feature, giving sellers a dedicated view of their sales data and activity.
+  </Card>
+</CardGroup>
+
+## Invoices and Payments
+
+<CardGroup cols={2}>
+  <Card title="PaymentBundle" icon="credit-card">
+    Introduces the payments framework to OroCommerce. Provides the ability to manage payment methods and process payments in both the back-office and storefront. Enables developers to implement payment method integrations with third-party payment gateways.
+  </Card>
+  <Card title="PayPalBundle" icon="credit-card">
+    Adds PayPal integration to OroCommerce. Enables back-office administrators to configure PayPal payment methods for customer orders. Customer users can pay using their PayPal account or credit and debit cards.
+  </Card>
+  <Card title="TaxBundle" icon="receipt">
+    Introduces tax-related features in OroCommerce. Enables back-office users to create taxes, configure tax types for products, customers, and jurisdictions, and set up tax application rules based on tax types.
+  </Card>
+  <Card title="CommerceInvoiceBundle" icon="file-invoice">
+    Enterprise edition only. Extends invoice management functionality with OroCommerce features. Provides a way to view invoices in the storefront, allowing customers to access their invoices directly from their accounts.
+  </Card>
+  <Card title="InvoicePaymentBundle" icon="banknote">
+    Enterprise edition only. Enables invoice payment features in OroCommerce, allowing customers to pay outstanding invoices directly through the storefront.
+  </Card>
+</CardGroup>
+
+## MCP and AI
+
+<CardGroup cols={2}>
+  <Card title="CommerceMcpBundle" icon="bot">
+    Enterprise edition only. Implements the Model Context Protocol (MCP) using the official MCP SDK for OroCommerce back-office, enabling AI assistant integration with commerce operations.
+  </Card>
+</CardGroup>
+
+## Pricing and Promotions
+
+<CardGroup cols={2}>
+  <Card title="PricingBundle" icon="tag">
+    Introduces prices for products in OroCommerce. Enables sales representatives to manage price lists, configure price rules, and assign prices to products for different customer groups and websites.
+  </Card>
+  <Card title="PromotionBundle" icon="percent">
+    Adds coupon and promotion features to OroCommerce. Enables sales representatives to create and manage coupons and promotions, applying discounts to customer orders via special discount rules and coupon codes. Storefront users can apply coupons and review applied promotions.
+  </Card>
+</CardGroup>
+
+## Search
+
+<CardGroup cols={2}>
+  <Card title="WebsiteSearchBundle" icon="search">
+    Extends OroSearchBundle capabilities to provide search functionality for the OroCommerce storefront. Creates an additional search index for storefront-specific search based on scopes.
+  </Card>
+  <Card title="WebsiteElasticSearchBundle" icon="zap">
+    Provides Elasticsearch-based search index integration specifically for the OroCommerce storefront, enabling high-performance website-scoped search.
+  </Card>
+</CardGroup>

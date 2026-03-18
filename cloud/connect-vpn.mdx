@@ -1,0 +1,94 @@
+---
+title: Connect VPN
+description: How to connect to OroCloud via OpenVPN on macOS, Ubuntu, and Windows — including client configuration and authentication.
+---
+
+This topic explains how to connect to OroCloud VPN on various operating systems.
+
+<Note>
+Ensure that you have OpenVPN version 2.4 or newer. Your OpenVPN configuration file (`.ovpn`) is sent to your email — save it in a secure place.
+
+Your username and password must be obtained using the ORO ID Portal. Your **username is not your email address**.
+</Note>
+
+<Tabs>
+  <Tab title="macOS">
+    **Client software:** [Tunnelblick](https://tunnelblick.net/downloads.html) 3.7.8 build 5180
+
+    <Steps>
+      <Step title="Download and install Tunnelblick">
+        Download the DMG file and open it. Run the Tunnelblick installer and follow the installation wizard instructions.
+
+        At the last step, select **I have configuration files**.
+      </Step>
+      <Step title="Import the configuration file">
+        Drag the `.ovpn` configuration file and drop it on the Tunnelblick icon in the menu bar panel. In the permissions popup, select **Only Me**.
+      </Step>
+      <Step title="Connect to OroCloud">
+        Click the Tunnelblick icon and select **Connect OroCloud…**.
+      </Step>
+      <Step title="Enter credentials">
+        Input your username and password in the dialog that is displayed.
+      </Step>
+      <Step title="Connect via SSH">
+        You can now connect to your environment using SSH.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Ubuntu 18.04">
+    **Client software:** `openvpn 2.4.x`, `network-manager-openvpn`, `network-manager-openvpn-gnome`
+
+    <Steps>
+      <Step title="Install required packages">
+        ```bash
+        sudo apt install network-manager-openvpn-gnome network-manager-openvpn openvpn
+        ```
+
+        <Warning>
+        Ensure that you are using OpenVPN 2.4 or newer.
+        </Warning>
+      </Step>
+      <Step title="Open Network Settings">
+        Open **Network Settings** in Gnome Control Center and click the **+** button in the VPN section.
+      </Step>
+      <Step title="Import configuration file">
+        Select **Import from file** and open your `.ovpn` configuration file.
+      </Step>
+      <Step title="Verify connection settings">
+        Review and verify the connection settings.
+      </Step>
+      <Step title="Disable User key password">
+        Disable **User key password** in the connection settings.
+
+        You may set NetworkManager to keep the username and password in key storage, or input it each time you connect.
+      </Step>
+      <Step title="Save and connect">
+        Click **Done**. You can now connect using the NetworkManager menu.
+      </Step>
+    </Steps>
+  </Tab>
+  <Tab title="Windows 10">
+    **Client software:** OpenVPN GUI 2.4.6
+
+    <Steps>
+      <Step title="Install OpenVPN GUI">
+        Download and install OpenVPN GUI software. Accept the installation of the OpenVPN TAP driver.
+      </Step>
+      <Step title="Launch OpenVPN GUI">
+        Launch OpenVPN GUI from the desktop icon.
+      </Step>
+      <Step title="Import the configuration file">
+        Left-click on the tray icon and select **Import file**. Navigate to your `.ovpn` configuration file and open it.
+      </Step>
+      <Step title="Connect">
+        Left-click on the tray icon and press **Connect**.
+      </Step>
+      <Step title="Enter credentials">
+        Input your username and password in the connection dialog.
+      </Step>
+      <Step title="Verify connection and connect via SSH">
+        Verify that you are connected to the VPN. You are now able to connect to your environment using SSH.
+      </Step>
+    </Steps>
+  </Tab>
+</Tabs>

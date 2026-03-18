@@ -1,0 +1,57 @@
+---
+title: CRM Bundles
+description: Reference documentation for OroCRM bundles covering sales channels, analytics, activity tracking, and sales pipeline management.
+---
+
+OroCRM bundles provide customer relationship management capabilities built on top of OroPlatform. These bundles handle sales channel management, analytical metrics, customer contact tracking, and the full sales pipeline from leads to opportunities.
+
+<CardGroup cols={2}>
+  <Card title="ActivityContactBundle" icon="phone">
+    Enables tracking of attempts to contact customers in OroCRM applications. Allows developers to register activity types as contact activities. These logged activities are used during contact attempt calculations and allow admin users to see contact attempt statistics for entities where contact activities are enabled. Out-of-the-box, registers calls and emails as contact activities.
+  </Card>
+  <Card title="AnalyticsBundle" icon="bar-chart-2">
+    Provides a framework for developers to enable analytical metrics in Oro applications. Implements RFM (Recency, Frequency, Monetary) metrics and enables users to configure scores for metric parameters across various sales channels. Enables viewing RFM metrics on account and customer view pages and building custom reports based on calculated RFM data.
+  </Card>
+  <Card title="ChannelBundle" icon="git-branch">
+    Adds the Channel entity representing the source of customer data into Oro applications. Allows developers to define channel types and specify channel-related features in bundle YAML configuration files. Provides UI for admin users to create and manage channels. A channel is a set of features — including a customer datasource integration — that brings business entities into the system.
+  </Card>
+  <Card title="SalesBundle" icon="trending-up">
+    Adds sales leads and sales opportunities entities to enable sales representative activities in Oro applications. Provides UI to manage these records and allows back-office administrators to enable and disable the functionality in the system configuration UI.
+  </Card>
+</CardGroup>
+
+## Key Concepts
+
+<AccordionGroup>
+  <Accordion title="Sales Channels">
+    A **channel** in OroCRM represents a source of customer data, such as a web store, a B2B application, or a custom integration. Each channel type is defined by a bundle and can include:
+
+    - A customer datasource (an integration that brings business entities into the system)
+    - A set of features covering specific business direction needs
+    - Configuration options managed by admin users in the back-office UI
+
+    The ChannelBundle provides the foundational entity and framework. Individual channel type implementations are provided by integration bundles.
+  </Accordion>
+  <Accordion title="RFM Analytics">
+    The AnalyticsBundle implements **RFM analysis** — a customer segmentation technique based on three behavioral dimensions:
+
+    - **Recency** — How recently did the customer make a purchase?
+    - **Frequency** — How often does the customer purchase?
+    - **Monetary** — How much does the customer spend?
+
+    Admin users configure RFM score thresholds per sales channel. The resulting metrics appear on account and customer view pages and can be used as dimensions in custom reports.
+  </Accordion>
+  <Accordion title="Contact Activity Tracking">
+    The ActivityContactBundle tracks **contact attempts** with customers by registering specific activity types as contact activities. When a registered activity (such as a call or email) is associated with a contact, the bundle calculates and updates the contact attempt statistics.
+
+    Developers can register additional activity types as contact activities by implementing the appropriate interfaces provided by the bundle.
+  </Accordion>
+  <Accordion title="Sales Pipeline">
+    The SalesBundle provides the core sales pipeline entities:
+
+    - **Leads** — Potential sales opportunities that have not yet been qualified
+    - **Opportunities** — Qualified prospects actively being worked by a sales representative
+
+    Both entities include full back-office management UI and can be enabled or disabled globally via system configuration.
+  </Accordion>
+</AccordionGroup>

@@ -1,0 +1,51 @@
+---
+title: "Extending OroCommerce"
+description: "Best practices for extending OroCommerce functionality including payment integrations, shipping methods, and checkout customization."
+---
+
+This section covers practical patterns and guides for extending OroCommerce's core functionality.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Payment Method Integrations" icon="credit-card" href="/backend/extend-commerce">
+    Create custom payment method integrations using the OroIntegrationBundle framework.
+  </Card>
+  <Card title="Shipping Method Integrations" icon="truck" href="/backend/extend-commerce">
+    Implement custom shipping method integrations and shipping cost calculation logic.
+  </Card>
+  <Card title="Add OroCommerce to OroCRM" icon="plus" href="/backend/extend-commerce">
+    Add OroCommerce capabilities to an existing OroCRM application through co-installation.
+  </Card>
+  <Card title="Checkout Customization" icon="cart-shopping" href="/backend/extend-commerce">
+    Explore the common checkout customization methods available in OroCommerce.
+  </Card>
+</CardGroup>
+
+## Payment Method Integrations
+
+To create a payment method integration, you need to implement:
+
+1. **Payment method** — the main class that implements `PaymentMethodInterface`
+2. **Payment method config** — entity that stores payment method configuration
+3. **Payment method view** — renders the payment method on the checkout page
+4. **Payment method provider** — supplies configured payment method instances
+5. **Integration type** — registers the payment method with OroIntegrationBundle
+
+## Shipping Method Integrations
+
+Custom shipping method integrations require:
+
+1. **Shipping method** — the main class implementing `ShippingMethodInterface`
+2. **Shipping method type** — specific shipping option (e.g., "Express", "Standard")
+3. **Shipping method provider** — returns available shipping methods and their types
+4. **Price calculator** — computes shipping costs based on order details
+
+## Checkout Customization
+
+OroCommerce provides several approaches to customize the checkout process:
+
+- **Workflow customization** — modify the default checkout workflow transitions and steps
+- **Step form customization** — add, remove, or modify fields on checkout steps
+- **Custom checkout operations** — add operations that execute during checkout
+- **Shipping/payment filtering** — limit available methods based on order context

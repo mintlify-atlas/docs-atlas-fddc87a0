@@ -1,0 +1,123 @@
+---
+title: "Upsert Operation"
+description: "Create a resource if it does not exist, or update it if it does, in a single JSON:API request."
+---
+
+The upsert operation allows you to create or update a resource in a single API request, eliminating the need to check whether the resource exists first.
+
+## How it works
+
+1. If no resource is found matching the upsert criteria, a new resource is created and `201 Created` is returned.
+2. If exactly one resource is found, it is updated and `200 OK` is returned.
+3. If multiple resources match the criteria, no action is taken and `409 Conflict` is returned.
+
+The upsert criteria is specified in the `meta` section using the `upsert` option.
+
+- To match by resource identifier: set `"upsert": true` or `"upsert": ["id"]`.
+- To match by other field(s): set `"upsert": ["field1", "field2"]`.
+
+<Note>
+  The upsert operation can be supported by POST and/or PATCH requests. With POST, you can match by identifier or by other fields. With PATCH, matching is by identifier only.
+</Note>
+
+<Note>
+  The API Sandbox documentation for POST and PATCH requests indicates whether a specific resource supports the upsert operation.
+</Note>
+
+## POST upsert — match by ID
+
+**Request**
+
+```http
+POST /api/weightunits HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+```
+
+**Request body**
+
+```json
+{
+  "data": {
+    "type": "weightunits",
+    "id": "kg",
+    "meta": {
+      "upsert": true
+    },
+    "attributes": {
+      "conversionRates": {
+        "lbs": 2.2
+      }
+    }
+  }
+}
+```
+
+## PATCH upsert — match by ID
+
+**Request**
+
+```http
+PATCH /api/weightunits/kg HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+```
+
+**Request body**
+
+```json
+{
+  "data": {
+    "type": "weightunits",
+    "id": "kg",
+    "meta": {
+      "upsert": true
+    },
+    "attributes": {
+      "conversionRates": {
+        "lbs": 2.2
+      }
+    }
+  }
+}
+```
+
+## POST upsert — match by field
+
+**Request**
+
+```http
+POST /api/taxjurisdictions HTTP/1.1
+Content-Type: application/vnd.api+json
+Accept: application/vnd.api+json
+```
+
+**Request body**
+
+```json
+{
+  "data": {
+    "type": "taxjurisdictions",
+    "meta": {
+      "upsert": ["code"]
+    },
+    "attributes": {
+      "code": "SOME_TAX_JURISDICTION",
+      "description": "Some tax jurisdiction description",
+      "regionText": null,
+      "zipCodes": [
+        {"from": "90011", "to": null},
+        {"from": "90201", "to": "90280"}
+      ]
+    },
+    "relationships": {
+      "country": {
+        "data": {"type": "countries", "id": "US"}
+      },
+      "region": {
+        "data": {"type": "regions", "id": "US-CA"}
+      }
+    }
+  }
+}
+```

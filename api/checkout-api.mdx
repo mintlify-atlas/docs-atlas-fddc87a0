@@ -1,0 +1,330 @@
+---
+title: "Checkout API"
+description: "Complete the OroCommerce storefront checkout process programmatically, including creating a checkout record, selecting shipping and payment methods, and processing payment."
+---
+
+This guide explains how to complete the checkout process using the Checkout API. The steps include creating a checkout record, selecting payment and shipping methods, validating checkout readiness, and processing payment. On successful payment, an order resource is returned.
+
+## Order resource structure
+
+A completed checkout returns an order resource:
+
+```json
+{
+  "data": {
+    "type": "orders",
+    "relationships": {
+      "billingAddress": {
+        "data": {"type": "orderaddresses", "id": "billing1"}
+      },
+      "shippingAddress": {
+        "data": {"type": "orderaddresses", "id": "shipping1"}
+      },
+      "lineItems": {
+        "data": [
+          {"type": "orderlineitems", "id": "item1"}
+        ]
+      }
+    }
+  },
+  "included": [
+    {
+      "type": "orderaddresses",
+      "id": "billing1",
+      "relationships": {
+        "customerAddress": {
+          "data": {"type": "customeraddresses", "id": "1"}
+        }
+      }
+    },
+    {
+      "type": "orderaddresses",
+      "id": "shipping1",
+      "relationships": {
+        "customerAddress": {
+          "data": {"type": "customeraddresses", "id": "1"}
+        }
+      }
+    },
+    {
+      "type": "orderlineitems",
+      "id": "item1",
+      "attributes": {"quantity": 10},
+      "relationships": {
+        "product": {"data": {"type": "products", "id": "1"}},
+        "productUnit": {"data": {"type": "productunits", "id": "item"}}
+      }
+    }
+  ]
+}
+```
+
+## Checkout process
+
+<Steps>
+  <Step title="Create a checkout record">
+    Create a new checkout by making a POST request to `/api/checkouts`:
+
+    ```http
+    POST /api/checkouts HTTP/1.1
+
+    {
+      "data": {
+        "type": "checkouts"
+      }
+    }
+    ```
+
+    Alternatively, initiate checkout from an existing source entity:
+
+    - `POST /api/orders/{id}/checkout` — checkout from an existing order
+    - `POST /api/shoppinglists/{id}/checkout` — checkout from a shopping list
+
+    <Note>
+      For guest users, checkout must be initiated from a shopping list.
+    </Note>
+  </Step>
+
+  <Step title="Retrieve and set shipping and payment methods">
+    First retrieve available shipping and payment methods:
+
+    ```http
+    GET /api/checkouts/1/availableShippingMethods HTTP/1.1
+    ```
+
+    ```http
+    GET /api/checkouts/1/availablePaymentMethods HTTP/1.1
+    ```
+
+    <Note>
+      Shipping method information consists of two parts: the shipping method and the shipping method type. Types define different specifics of the same shipping method.
+    </Note>
+
+    Then update the checkout with your selected methods:
+
+    ```http
+    PATCH /api/checkouts/1 HTTP/1.1
+
+    {
+      "data": {
+        "type": "checkouts",
+        "id": "1",
+        "attributes": {
+          "paymentMethod": "oro_paypal_express_1",
+          "shippingMethod": "flat_rate_6",
+          "shippingMethodType": "primary"
+        }
+      }
+    }
+    ```
+
+    <Note>
+      This step is currently not applicable to multi-organization setups like OroMarketplace due to differences in how shipping is managed across multiple organizations.
+    </Note>
+  </Step>
+
+  <Step title="Validate checkout readiness">
+    Before processing payment, confirm that the checkout is fully configured:
+
+    ```http
+    GET /api/checkouts/1/payment HTTP/1.1
+    ```
+
+    A ready checkout returns:
+
+    ```json
+    {
+      "meta": {
+        "message": "The checkout is ready for payment.",
+        "paymentUrl": "https://host/api/checkouts/1/paymentPaymentTerm",
+        "errors": []
+      }
+    }
+    ```
+  </Step>
+
+  <Step title="Process payment">
+    Select and complete payment using one of the available payment method flows.
+  </Step>
+</Steps>
+
+## Payment methods
+
+<Tabs>
+  <Tab title="Stripe">
+    **Step 1: Submit Stripe payment details**
+
+    Obtain a Stripe PaymentMethod ID from [Stripe Payment Element](https://docs.stripe.com/payments/payment-element) or [Stripe API](https://docs.stripe.com/api/payment_methods), then POST it:
+
+    ```http
+    POST /api/checkouts/1/paymentInfoStripe HTTP/1.1
+
+    {
+      "meta": {
+        "stripePaymentMethodId": "pm_stripepaymentmethodid"
+      }
+    }
+    ```
+
+    **Step 2: Execute the payment**
+
+    ```http
+    POST /api/checkouts/1/paymentStripe HTTP/1.1
+
+    {
+      "meta": {
+        "successUrl": "https://my-application.ltd/checkout/payment/stripe/success",
+        "failureUrl": "https://my-application.ltd/checkout/payment/stripe/failure",
+        "partiallyPaidUrl": "https://my-application.ltd/checkout/payment/stripe/partiallyPaid"
+      }
+    }
+    ```
+
+    If additional steps such as 3D Secure authentication are required, handle them in your application and make a follow-up POST to `/api/checkouts/{id}/paymentStripe` to finalize.
+  </Tab>
+
+  <Tab title="PayPal Express">
+    **Step 1: Initiate PayPal Express payment**
+
+    ```http
+    POST /api/checkouts/1/paymentPayPalExpress HTTP/1.1
+
+    {
+      "meta": {
+        "successUrl": "https://my-application.ltd/checkout/payment/paypal-express/success",
+        "failureUrl": "https://my-application.ltd/checkout/payment/paypal-express/failure"
+      }
+    }
+    ```
+
+    The response includes a `purchaseRedirectUrl` attribute. Redirect the user to PayPal at that URL.
+
+    **Step 2: Finalize payment**
+
+    After returning from PayPal, make a second POST to `/api/checkouts/{id}/paymentPayPalExpress` to complete checkout.
+  </Tab>
+
+  <Tab title="Payment Term">
+    Execute the payment in a single POST request:
+
+    ```http
+    POST /api/checkouts/1/paymentPaymentTerm HTTP/1.1
+    ```
+  </Tab>
+</Tabs>
+
+## Error handling
+
+<AccordionGroup>
+  <Accordion title="Checkout not ready for payment">
+    ```json
+    {
+      "meta": {
+        "message": "The checkout is not ready for payment.",
+        "paymentUrl": null,
+        "errors": [
+          {
+            "status": "400",
+            "title": "not blank constraint",
+            "detail": "Shipping method is not selected.",
+            "source": {
+              "pointer": "/data/attributes/shippingMethod"
+            }
+          },
+          {
+            "status": "400",
+            "title": "not blank constraint",
+            "detail": "Payment method is not selected.",
+            "source": {
+              "pointer": "/data/attributes/paymentMethod"
+            }
+          }
+        ]
+      }
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Payment still in progress">
+    ```json
+    {
+      "errors": [
+        {
+          "status": "400",
+          "title": "payment status constraint",
+          "detail": "Payment is being processed. Please follow the payment provider's instructions to complete it."
+        }
+      ]
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Payment failed">
+    ```json
+    {
+      "errors": [
+        {
+          "status": "400",
+          "title": "payment constraint",
+          "detail": "Payment failed, please try again or select a different payment method."
+        }
+      ]
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="Additional actions required (e.g., 3D Secure)">
+    ```json
+    {
+      "errors": [
+        {
+          "status": "400",
+          "title": "payment action constraint",
+          "detail": "The payment requires additional actions.",
+          "meta": {
+            "data": {
+              "paymentMethod": "stripe_payment_1",
+              "requires_action": true,
+              "payment_intent_client_secret": "pi_stripe_secret_key",
+              "successUrl": "https://my-application.ltd/checkout/payment/stripe/success",
+              "failureUrl": "https://my-application.ltd/checkout/payment/stripe/failure"
+            }
+          }
+        }
+      ]
+    }
+    ```
+  </Accordion>
+
+  <Accordion title="PayPal redirect required">
+    ```json
+    {
+      "errors": [
+        {
+          "status": "400",
+          "title": "payment action constraint",
+          "detail": "Payment should be completed on the merchant's page, follow the link provided in the error details.",
+          "meta": {
+            "data": {
+              "paymentMethod": "oro_paypal_express_1",
+              "purchaseRedirectUrl": "http://paypal-express-domain.com/redirectUrl",
+              "successUrl": "https://my-application.ltd/checkout/payment/paypal-express/success",
+              "failureUrl": "https://my-application.ltd/checkout/payment/paypal-express/failure"
+            }
+          }
+        }
+      ]
+    }
+    ```
+  </Accordion>
+</AccordionGroup>
+
+<Warning>
+  Securely transmit payment information and follow PCI-DSS compliance guidelines when handling sensitive payment data.
+</Warning>
+
+## References
+
+- [Stripe Payment Element](https://docs.stripe.com/payments/payment-element)
+- [Stripe API - Payment Methods](https://docs.stripe.com/api/payment_methods)
+- [OroPayPalExpressBundle](https://github.com/oroinc/paypal-express)

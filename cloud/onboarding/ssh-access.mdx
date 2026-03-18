@@ -1,0 +1,69 @@
+---
+title: SSH Access
+description: How to set up SSH access to your OroCloud environment using the Oro Identity Portal and OpenVPN.
+---
+
+You can connect to your OroCloud environment using an SSH console. This connection can only be established via VPN using the OpenVPN protocol.
+
+## Prerequisites
+
+To get SSH access, submit a request to the customer support portal. The request must include:
+
+- First and last name(s) of the user(s), and their organization(s)
+- Email addresses of the user(s)
+
+Customer users must have the following clients installed:
+
+- A VPN client supporting the OpenVPN protocol. See [Connect VPN](/cloud/connect-vpn) for a list of suitable clients.
+- An SSH client
+
+Once the request is fulfilled, you will receive an email with the OpenVPN configuration and key.
+
+## Reset your password and add an SSH key
+
+<Steps>
+  <Step title="Open Oro Identity Portal">
+    Open [Oro Identity Portal](https://idp.oro.cloud) and click **Forgot Password**.
+  </Step>
+  <Step title="Enter your email">
+    Enter your email address in the password recovery dialog.
+  </Step>
+  <Step title="Check your email">
+    Check your mailbox for a message from the ORO Inc IDP Portal (`idp-admin@oro.cloud`). The message contains a link to reset your credentials.
+
+    <Note>
+    The link expires in 5 minutes. If you did not request a password reset, safely ignore the message — no changes will be applied.
+    </Note>
+  </Step>
+  <Step title="Set your new password">
+    Follow the link and set your new password.
+  </Step>
+  <Step title="Add your SSH public key">
+    Enter your personal SSH public key into the Oro Identity Portal, replacing the stub value that was created upon account generation.
+
+    <Warning>
+    The stub SSH public key created with your account must be replaced with the SSH key you intend to use for SSH connection. If you do not change the key, you will not be able to log in to your servers.
+    </Warning>
+  </Step>
+  <Step title="Save and verify">
+    Click **Save**. You will receive a new email prompting you to confirm the password change. Click the link in the email to verify your new password and return to Oro Identity Portal.
+  </Step>
+</Steps>
+
+## Connect to the OroCloud environment
+
+<Steps>
+  <Step title="Configure your VPN client">
+    Add the VPN config file from the email sent by OroCloud support to your [VPN client configuration](/cloud/connect-vpn).
+  </Step>
+  <Step title="Authenticate">
+    Provide the username and password specified in Oro Identity Portal.
+
+    <Warning>
+    Do not modify the VPN config file.
+    </Warning>
+  </Step>
+  <Step title="Connect via SSH">
+    Use any SSH client to connect to your OroCloud environment using the IP address or hostname. Your SSH username can be found in Oro Identity Portal — it is the same as the username for OpenVPN.
+  </Step>
+</Steps>

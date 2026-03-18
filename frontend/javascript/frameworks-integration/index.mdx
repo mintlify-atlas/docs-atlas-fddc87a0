@@ -1,0 +1,194 @@
+---
+title: Framework Integration
+description: Integrate modern JavaScript frameworks like Vue 3 and React into Oro applications using Page Components to maintain proper lifecycle management.
+---
+
+This section covers how to include and develop Vue or React applications within a project based on an Oro application.
+
+Implementing a complex interactive interface in Oro can be challenging because the Oro frontend is built on Backbone — a somewhat older library. This guide explains how to integrate modern JavaScript frameworks and run them within the Oro application context.
+
+You can always integrate a framework using a Page Component by creating a Vue or React application directly in the `initialize` method. This ensures proper integration into the Oro application lifecycle.
+
+<Info>
+For more information on Page Components, see the [Page Component](/frontend/javascript/page-component) topic.
+</Info>
+
+## Integration approach
+
+Both Vue 3 and React are integrated using the same pattern:
+
+<Steps>
+  <Step title="Install dependencies">
+    Add the framework packages to `composer.json` under the `extra.npm` key and run `composer install`.
+  </Step>
+  <Step title="Create your component">
+    Write your Vue or React component in the bundle's public JS folder.
+  </Step>
+  <Step title="Configure JS modules">
+    Register the framework module and your component in `jsmodules.yml` under `dynamic-imports`.
+  </Step>
+  <Step title="Declare in Twig">
+    Use the appropriate `data-page-component-*` shortcut attribute in your Twig template to mount the component.
+  </Step>
+  <Step title="Register in layout">
+    Add the layout block to a page using a `layout.yml` update file.
+  </Step>
+</Steps>
+
+## Vue 3 quick example
+
+<Tabs>
+  <Tab title="Template (App.html)">
+    ```html
+    <template v-if="editMode">
+        <form class="grid">
+            <div class="grid__row">
+                <label for="name">Title</label>
+                <input type="text" id="name" class="input" name="title" v-model="title">
+            </div>
+            <div class="grid__row">
+                <button type="submit" class="btn btn-primary" @click.prevent="exitEditMode">Update</button>
+            </div>
+        </form>
+    </template>
+
+    <template v-else>
+        <h1>{{ title }}</h1>
+        <button class="btn edit-mode" @click.prevent="enterEditMode">Edit</button>
+    </template>
+    ```
+  </Tab>
+  <Tab title="Component (App.js)">
+    ```javascript
+    import template from 'text-loader!./App.html';
+
+    const App = {
+        props: {
+            initialTitle: { type: String, required: true },
+            initialContent: { type: String, required: true }
+        },
+        template,
+        data() {
+            return {
+                title: this.initialTitle,
+                content: this.initialContent,
+                editMode: false
+            };
+        },
+        methods: {
+            enterEditMode() { this.editMode = true; },
+            exitEditMode() { this.editMode = false; }
+        }
+    };
+
+    export default App;
+    ```
+  </Tab>
+  <Tab title="jsmodules.yml">
+    ```yaml
+    aliases:
+        vue: vue/dist/vue.esm-bundler
+    app-modules:
+        - oroui/js/app/modules/vue-module
+    dynamic-imports:
+        acmevueapp:
+            - oroui/js/app/components/vue-app-component
+            - acmevueapp/js/vue-app/App
+    ```
+  </Tab>
+  <Tab title="Twig">
+    ```twig
+    {% block _vue_app_block_widget %}
+        {% set attr = layout_attr_defaults(attr, {
+            'data-page-component-vue-app': {
+                vueApp: 'acmevueapp/js/vue-app/App',
+                initialTitle: 'Vue demo',
+                initialContent: 'Lorem ipsum dolor sit amet.'
+            }
+        }) %}
+
+        <div {{ block('block_attributes') }}>
+            {{ block_widget(block) }}
+        </div>
+    {% endblock %}
+    ```
+  </Tab>
+</Tabs>
+
+## React quick example
+
+<Tabs>
+  <Tab title="Component (App.js)">
+    ```jsx
+    import React, { Component } from 'react';
+    import PropTypes from 'prop-types';
+
+    class App extends Component {
+        constructor(props) {
+            super(props);
+            this.state = {
+                title: props.initialTitle,
+                content: props.initialContent,
+                editMode: false
+            };
+        }
+
+        render() {
+            const { title, content, editMode } = this.state;
+            return (
+                <>
+                    {editMode ? (
+                        <form className="grid">
+                            {/* form fields */}
+                        </form>
+                    ) : (
+                        <>
+                            <h1>{title}</h1>
+                            <p>{content}</p>
+                        </>
+                    )}
+                </>
+            );
+        }
+    }
+
+    App.propTypes = {
+        initialTitle: PropTypes.string.isRequired,
+        initialContent: PropTypes.string.isRequired
+    };
+
+    export default App;
+    ```
+  </Tab>
+  <Tab title="jsmodules.yml">
+    ```yaml
+    app-modules:
+        - oroui/js/app/modules/react-module
+    dynamic-imports:
+        acmereactapp:
+            - oroui/js/app/components/react-app-component
+            - acmereactapp/js/react-app/App
+    ```
+  </Tab>
+  <Tab title="Twig">
+    ```twig
+    {% block _react_app_block_widget %}
+        {% set attr = layout_attr_defaults(attr, {
+            'data-page-component-react-app': {
+                reactApp: 'acmereactapp/js/react-app/App',
+                initialTitle: 'React demo',
+                initialContent: 'Lorem ipsum dolor sit amet.'
+            }
+        }) %}
+
+        <div {{ block('block_attributes') }}>
+            {{ block_widget(block) }}
+        </div>
+    {% endblock %}
+    ```
+  </Tab>
+</Tabs>
+
+<Warning>
+Since React uses JSX syntax, you must build with Babel. Update `package.json` build and watch commands to include `--env withBabel`.
+</Warning>

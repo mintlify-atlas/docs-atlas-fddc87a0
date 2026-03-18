@@ -1,0 +1,58 @@
+---
+title: FAQ
+description: Frequently asked questions about OroCloud maintenance operations, backup, development mode, upgrade recovery, and more.
+---
+
+<AccordionGroup>
+  <Accordion title="What is the difference between the deploy and upgrade commands?">
+    The `deploy` command executes `oro:install`, while the `upgrade` command executes `oro:platform:update`.
+
+    - **`oro:install`** — populates the database with the minimal data required for application operation. Used for fresh installations.
+    - **`oro:platform:update`** — prepares existing data for the upgrade by running necessary data migrations, ensuring data is preserved and compatible with the updated application version.
+  </Accordion>
+  <Accordion title="How can I remove existing data and install the application from scratch in a staging environment?">
+    Reinstalling the application is prohibited by default. Contact support for assistance. This operation cleans up the database and installs the application from scratch.
+  </Accordion>
+  <Accordion title="Can I test a customized application in development mode in OroCloud?">
+    No. Access to the `index_dev.php` file in OroCloud is prohibited for security reasons.
+  </Accordion>
+  <Accordion title="What is included in an application backup?">
+    A full backup consists of:
+
+    - Application media files
+    - Database dump
+    - Application source code backup
+
+    Note that Elasticsearch and RabbitMQ are **not** included in application backups.
+  </Accordion>
+  <Accordion title="How do I know what an OroCloud operation does?">
+    Run any OroCloud command in verbose mode using the `-vvv` option. The command will output the commands being executed to the console.
+  </Accordion>
+  <Accordion title="How can I find supported options for a command?">
+    Run any OroCloud command with the `--help` or `-h` option to see the complete command options documentation.
+  </Accordion>
+  <Accordion title="Can I download an application database dump for local troubleshooting?">
+    For security reasons, you cannot download backups containing sensitive data from OroCloud. However, you can create a [sanitized backup](/cloud/maintenance/basic-use), configure it as needed, and use it for local debugging.
+  </Accordion>
+  <Accordion title="The upgrade failed. What are the recommended recovery steps?">
+    The recovery strategy depends on which step the upgrade failed at:
+
+    **If the upgrade failed before `oro:platform:update`:**
+
+    The database has not been modified yet. Turn off maintenance mode to return your application to its initial state:
+
+    ```bash
+    orocloud-cli maintenance:off
+    ```
+
+    **If the upgrade failed after or during `oro:platform:update`:**
+
+    The database has already been modified. Run the appropriate restore operation:
+
+    ```bash
+    orocloud-cli backup:restore {backup_date}
+    ```
+
+    This restores both the database and application code from the specified backup point. Media files can only be restored via a support request.
+  </Accordion>
+</AccordionGroup>

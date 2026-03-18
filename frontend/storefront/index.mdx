@@ -1,0 +1,88 @@
+---
+title: Storefront Customization
+description: Practical guides on developing and customizing the OroCommerce storefront design, including themes, stylesheets, layouts, and JavaScript.
+---
+
+This documentation provides instructions on how to customize OroCommerce storefront look and feel with themes. Developing and customizing the OroCommerce back-office design is out of scope for this guide and is covered by the [Back-Office Customization Guide](/frontend/back-office/index).
+
+The OroCommerce storefront design architecture has some key differences from the back-office:
+
+- It does not use the SPA approach for SEO optimization, but the JavaScript framework is the same.
+- Themes are built on top of the OroLayouts framework, which is much more flexible than the placeholders approach used for back-office themes.
+- Storefront themes cannot be reused for OroCommerce back-office and vice-versa.
+
+## Core topics
+
+<CardGroup cols={2}>
+  <Card title="Theme Configuration" icon="settings" href="/frontend/storefront/theme-configuration">
+    Allow store owners to configure theme options from the admin panel.
+  </Card>
+  <Card title="JavaScript Architecture" icon="brand-javascript" href="/frontend/javascript/index">
+    Configure and extend JavaScript in the storefront context.
+  </Card>
+  <Card title="Storefront Style Guide" icon="palette" href="/frontend/storefront-style-guide/index">
+    Use the Figma-based design system to prototype storefront customizations.
+  </Card>
+  <Card title="Framework Integration" icon="puzzle" href="/frontend/javascript/frameworks-integration/index">
+    Integrate Vue 3 or React into the OroCommerce storefront.
+  </Card>
+</CardGroup>
+
+## Layout system
+
+The OroCommerce storefront is built on the OroLayouts framework, which provides a powerful way to customize page structure without modifying original templates.
+
+<Accordion title="What is OroLayouts?">
+OroLayouts is a system of YAML-based layout update files that define how pages are structured. Instead of overriding Twig templates directly, you define layout blocks and modify the page structure through configuration files. This allows multiple bundles to contribute to the same page without conflicts.
+</Accordion>
+
+<Accordion title="How are themes structured?">
+Storefront themes are directory-based. Each theme lives in a bundle's `Resources/views/layouts/<theme-name>/` directory and contains:
+- `theme.yml` — theme metadata and configuration
+- `config/assets.yml` — SCSS entry points
+- `config/jsmodules.yml` — JavaScript modules
+- Layout update YAML files for page customization
+- SCSS source files
+- Templates (Twig)
+</Accordion>
+
+## Development workflow
+
+<Steps>
+  <Step title="Create the theme directory">
+    Create `Resources/views/layouts/<your-theme>` in your bundle, along with a `theme.yml` metadata file.
+  </Step>
+  <Step title="Configure assets">
+    Register SCSS entry points in `config/assets.yml` and JavaScript modules in `config/jsmodules.yml`.
+  </Step>
+  <Step title="Add layout updates">
+    Create YAML layout update files to modify page structure by adding, removing, or reordering blocks.
+  </Step>
+  <Step title="Build assets">
+    Run `php bin/console oro:assets:build --watch` to compile and watch for changes during development.
+  </Step>
+  <Step title="Activate the theme">
+    Set the active theme in the system configuration or via `config/config.yml` for development.
+  </Step>
+</Steps>
+
+## Page templates
+
+Page templates allow you to provide multiple layout variants for a given page type. Store administrators can switch between templates from the back-office without any code changes.
+
+To define a page template:
+
+```yaml
+# Resources/views/layouts/<theme>/config/page_templates.yml
+templates:
+    -
+        label: Two Columns Layout
+        description: A two-column product listing layout
+        screenshot: '@AcmeBundle/Resources/public/img/page-templates/two-columns.png'
+        enabled: true
+        route_name: oro_product_frontend_product_index
+```
+
+<Tip>
+Page templates are especially useful for product listing pages where different catalog views (grid, list, masonry) improve the buyer experience.
+</Tip>

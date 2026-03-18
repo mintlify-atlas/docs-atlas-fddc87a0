@@ -1,0 +1,88 @@
+---
+title: "HTTP Header Specifics"
+description: "Required and optional HTTP request headers for Oro API, including X-Include for additional response metadata."
+---
+
+To perform a successful JSON:API request, you must provide the correct `Accept`, `Content-Type`, and `Authorization` headers:
+
+```http
+GET /api/users HTTP/1.1
+Accept: application/vnd.api+json
+Authorization: Bearer <access token>
+```
+
+See [Client Requirements](/api/client-requirements) and [Authentication](/api/authentication) for details on these required headers.
+
+## X-Include header
+
+The `X-Include` request header enables you to request additional metadata in the response, such as the total count of records or the number of deleted records.
+
+| HTTP Method | X-Include key | Response Header | Description |
+|---|---|---|---|
+| any | `noHateoas` | | Removes all HATEOAS-related links from the response. |
+| GET | `totalCount` | `X-Include-Total-Count` | Returns the total number of entities. |
+| DELETE | `totalCount` | `X-Include-Total-Count` | Returns the total number of entities. |
+| DELETE | `deletedCount` | `X-Include-Deleted-Count` | Returns the number of deleted entities. |
+
+### Example 1: Retrieve total number of records
+
+**Request**
+
+```http
+GET /api/users HTTP/1.1
+Accept: application/vnd.api+json
+X-Include: totalCount
+```
+
+**Response**
+
+```http
+HTTP/1.1 200 OK
+X-Include-Total-Count: 49
+Content-Type: application/vnd.api+json
+Date: Fri, 23 Sep 2016 12:27:05 GMT
+Content-Length: 585
+Keep-Alive: timeout=5, max=100
+Connection: Keep-Alive
+```
+
+### Example 2: Retrieve total number of deleted records
+
+**Request**
+
+```http
+DELETE /api/users HTTP/1.1
+Accept: application/vnd.api+json
+X-Include: deletedCount
+```
+
+### Example 3: Delete with filter conditions
+
+Filters in the query string specify which records to delete. See [Filters](/api/filters) for more details.
+
+**Request**
+
+```http
+DELETE /api/users?filter[id]=21,22 HTTP/1.1
+Accept: application/vnd.api+json
+```
+
+**Response**
+
+```http
+HTTP/1.1 204 No Content
+X-Include-Deleted-Count: 2
+Date: Fri, 23 Sep 2016 12:38:47 GMT
+Content-Length: 0
+Keep-Alive: timeout=5, max=100
+Connection: Keep-Alive
+```
+
+## Storefront-specific headers
+
+The following additional request headers are available for the storefront API:
+
+| HTTP Method | Request Header | Description |
+|---|---|---|
+| any | `X-Localization-ID` | Override the default locale for locale-sensitive data. The locale is selected based on the current website by default. Retrieve available IDs from `/api/localizations`. |
+| any | `X-Currency` | Override the default currency for currency-related data. The currency is selected based on the current website by default. Retrieve available codes from `/api/currencies`. Note: This header is available for OroCommerce Enterprise Edition only. |

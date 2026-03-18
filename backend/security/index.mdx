@@ -1,0 +1,101 @@
+---
+title: "Security"
+description: "Configure role-based ACL security, entity permissions, and access levels in Oro applications."
+---
+
+OroSecurityBundle extends Symfony security capabilities to enable a role-based ACL security system in Oro applications. The bundle enables developers to set up access restrictions for entities and non-entity-related actions using PHP attributes and YAML configuration files. It also provides a UI for administrators to configure entity-specific permissions for user roles based on entity ownership.
+
+## Topics
+
+<CardGroup cols={2}>
+  <Card title="Introduction to Security" icon="book-open" href="/backend/security">
+    Learn about access control lists, permissions for entities, and protecting resources in Oro applications.
+  </Card>
+  <Card title="Role-Based Access Control" icon="user-shield" href="/backend/security">
+    Configure roles and role-based access to entities and operations.
+  </Card>
+  <Card title="ACL Manager" icon="key" href="/backend/security">
+    Programmatically manage ACL permissions using the ACL Manager service.
+  </Card>
+  <Card title="Field ACL" icon="table-cells" href="/backend/security">
+    Restrict access to individual entity fields based on role permissions.
+  </Card>
+  <Card title="Access Rules" icon="ruler" href="/backend/security">
+    Define custom access rules to extend the default security behavior.
+  </Card>
+  <Card title="Custom Permissions" icon="lock" href="/backend/security">
+    Create and apply custom permissions to entities and actions.
+  </Card>
+</CardGroup>
+
+## Key Concepts
+
+<AccordionGroup>
+  <Accordion title="Access Control Lists (ACLs)">
+    Oro's ACL system controls access to:
+
+    - **Entity operations** — create, read, update, delete, and assign
+    - **Non-entity operations** — running reports, accessing system configuration, etc.
+    - **Entity fields** — read and edit access per field
+
+    ACLs are defined using PHP attributes:
+
+    ```php
+    use Oro\Bundle\SecurityBundle\Attribute\Acl;
+
+    #[Acl(
+        id: 'acme_demo_product_view',
+        type: 'entity',
+        class: 'Acme\Bundle\DemoBundle\Entity\Product',
+        permission: 'VIEW'
+    )]
+    public function viewAction(Product $product): Response
+    {
+        // ...
+    }
+    ```
+  </Accordion>
+  <Accordion title="Ownership and Access Levels">
+    Oro supports hierarchical access levels based on entity ownership:
+
+    - **System** — access to all records regardless of owner
+    - **Organization** — access to records owned by the same organization
+    - **Business Unit** — access to records owned by the same business unit
+    - **User** — access only to records owned by the current user
+    - **None** — no access
+
+    Ownership is configured in the entity class metadata:
+
+    ```php
+    use Oro\Bundle\EntityConfigBundle\Attribute\Config;
+    use Oro\Bundle\EntityConfigBundle\Attribute\ConfigField;
+
+    #[Config(defaultValues: ['ownership' => [
+        'owner_type' => 'USER',
+        'owner_field_name' => 'owner',
+        'owner_column_name' => 'user_owner_id'
+    ]])]
+    class Product
+    {
+        // ...
+    }
+    ```
+  </Accordion>
+  <Accordion title="Custom and Configurable Permissions">
+    Beyond standard CRUD permissions, you can:
+
+    - Define custom permissions that apply to specific business operations
+    - Create configurable permissions that can be toggled per user or organization
+    - Use permission expressions in workflows and operations
+  </Accordion>
+  <Accordion title="HTTP Security Response Headers">
+    OroSecurityBundle automatically configures HTTP security response headers including:
+
+    - `Content-Security-Policy`
+    - `X-Content-Type-Options`
+    - `X-Frame-Options`
+    - `Strict-Transport-Security`
+
+    These headers can be customized in your application configuration.
+  </Accordion>
+</AccordionGroup>

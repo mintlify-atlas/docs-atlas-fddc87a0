@@ -1,0 +1,96 @@
+---
+title: "Integrations"
+description: "Integrate external systems with Oro applications using OroIntegrationBundle, import/export, or API-based approaches."
+---
+
+Application integration is a layer that allows you to migrate data or enable communication between two systems. Oro applications support multiple integration approaches, each suited to different use cases.
+
+## Integration Topics
+
+<CardGroup cols={2}>
+  <Card title="Oro Integration Bundle" icon="plug" href="/backend/integrations">
+    Achieve seamless native integration with third-party systems. Required for payment and shipping method integrations.
+  </Card>
+  <Card title="Import and Export" icon="arrows-left-right" href="/backend/integrations">
+    Integrate systems using file-based data exchange. Supports scheduling and automation.
+  </Card>
+  <Card title="API-Based Integration" icon="code" href="/backend/integrations">
+    Integrate systems through standard API calls. Supports middleware patterns for scalability.
+  </Card>
+  <Card title="Initial Data Loading" icon="database" href="/backend/integrations">
+    Load initial data into the application as part of a setup or migration process.
+  </Card>
+  <Card title="Notification Alerts" icon="bell" href="/backend/integrations">
+    Configure integration-level notification alerts to monitor and respond to integration issues.
+  </Card>
+</CardGroup>
+
+## Comparison of Integration Approaches
+
+<AccordionGroup>
+  <Accordion title="OroIntegrationBundle-Based">
+    **Best for**: Payment and shipping methods, native application extensions
+
+    This approach provides seamless integration with third-party systems. It is the only way to integrate payment and shipping methods.
+
+    **Advantages:**
+    - Fully integrated into the Oro UI
+    - Real-time interactions and data synchronization
+    - Leverages existing security and user access control
+    - Responds to internal system events immediately
+
+    **Considerations:**
+    - Requires specialized Oro development knowledge
+    - Requires maintenance as the application updates
+  </Accordion>
+  <Accordion title="Import/Export-Based">
+    **Best for**: Batch data transfers, non-real-time synchronization
+
+    The Import/Export-based approach integrates third-party systems using a file-exchange pattern. It makes integrating systems with different technologies and data formats easier.
+
+    **Advantages:**
+    - Easy to set up and maintain
+    - Works with non-Oro developers
+    - Supports scheduled imports and exports
+
+    **Considerations:**
+    - Introduces latency with large datasets
+    - No real-time data exchange
+    - Not all entities support import/export out of the box
+    - Complex data mapping may require custom development
+  </Accordion>
+  <Accordion title="API-Based">
+    **Best for**: Middleware patterns, scalable integrations, standard data formats
+
+    API-based integrations are comparable to import/export in terms of data exchange, but support a broader range of middleware patterns.
+
+    **Advantages:**
+    - Supports industry-standard formats (REST, JSON)
+    - Scalable with middleware
+    - Authentication and authorization mechanisms built in
+
+    **Considerations:**
+    - Requires the external system to have a suitable API
+    - No real-time data exchange (polling required)
+    - API usage costs may apply
+    - Dependence on external services' availability
+  </Accordion>
+</AccordionGroup>
+
+## OroIntegrationBundle Overview
+
+OroIntegrationBundle provides a framework for creating native application integrations:
+
+1. **Integration type** — register your integration with a unique type identifier
+2. **Transport** — implement the communication layer with the external system
+3. **Connector** — define what data to sync and how to map it to entities
+4. **Reverse sync processor** — optionally push data back to the external system
+
+## Import and Export Overview
+
+The import/export framework supports:
+
+- **Readers** — read data from CSV, Excel, or other sources
+- **Processors** — transform and validate data
+- **Writers** — persist data to the database
+- **Job execution** — manage import/export jobs with progress tracking

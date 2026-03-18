@@ -1,0 +1,189 @@
+---
+title: "Feature Toggle"
+description: "Define, configure, and control application features using feature toggles in Oro applications."
+---
+
+Feature toggles allow you to enable or disable application features through system configuration, without deploying code changes. Features can depend on each other, and can control which routes, workflows, processes, operations, and API resources are available.
+
+## Define a New Feature
+
+Features are defined in `Resources/config/oro/features.yml`:
+
+```yaml
+features:
+    acme:
+        label: acme.feature.label
+        description: acme.feature.description
+        toggle: acme.feature_enabled
+        dependencies:
+            - foo
+            - bar
+        routes:
+            - acme_entity_view
+            - acme_entity_create
+        configuration:
+            - acme_general_section
+            - acme.some_option
+        workflows:
+            - acme_sales_flow
+        processes:
+            - acme_some_process
+        operations:
+            - acme_some_operation
+        api_resources:
+            - Acme\Bundle\DemoBundle\Entity\Page
+        commands:
+            - oro:search:index
+        entities:
+            - Acme\Bundle\DemoBundle\Entity\Page
+        cron_jobs:
+            - acme:cron:sync-job
+        mq_topics:
+            - acme.mq_topics.calculate
+```
+
+### Available Feature Configuration Options
+
+| Option | Description |
+|--------|-------------|
+| `label` | Feature title (required) |
+| `description` | Feature description |
+| `toggle` | System configuration option key used as the feature toggle |
+| `dependencies` | List of feature names this feature depends on |
+| `routes` | List of route names controlled by this feature |
+| `configuration` | System configuration groups and fields |
+| `workflows` | Workflow names |
+| `processes` | Process names |
+| `operations` | Operation names |
+| `api_resources` | Entity FQCNs available as API resources |
+| `commands` | Console commands that depend on the feature |
+| `entities` | Entity FQCNs |
+| `cron_jobs` | Cron commands disabled when the feature is off |
+| `mq_topics` | Message queue topic names |
+
+<Tip>
+  Use the `oro:feature-toggle:config:dump-reference` command to dump the reference structure for `features.yml`:
+
+  ```bash
+  php bin/console oro:feature-toggle:config:dump-reference
+  ```
+</Tip>
+
+## Check Feature State
+
+Feature state is determined by `FeatureChecker`.
+
+### In Twig Templates
+
+```twig
+{% if feature_enabled('acme_feature') %}
+    {# show feature content #}
+{% endif %}
+```
+
+### In Layout Updates
+
+```yaml
+layout:
+    actions:
+        - '@add':
+            id: products
+            parentId: page_content
+            blockType: datagrid
+            options:
+                grid_name: products-grid
+                visible: '=data["feature"].isFeatureEnabled("product_feature")'
+```
+
+### In Workflows and Processes
+
+```yaml
+'@feature_enabled':
+    feature: 'feature_name'
+    scope_identifier: $.scopeIdentifier
+```
+
+## Include a Service in a Feature
+
+Any service that should be controlled by a feature toggle must implement `FeatureToggleableInterface`:
+
+```php
+use Oro\Bundle\FeatureToggleBundle\Checker\FeatureToggleableInterface;
+use Oro\Bundle\FeatureToggleBundle\Checker\FeatureCheckerHolderTrait;
+
+class ProductFormExtension extends AbstractTypeExtension implements FeatureToggleableInterface
+{
+    use FeatureCheckerHolderTrait;
+
+    public function buildForm(FormBuilderInterface $builder, array $options)
+    {
+        if (!$this->isFeaturesEnabled()) {
+            return;
+        }
+        // ... build form
+    }
+}
+```
+
+Register the service with the `oro_featuretogle.feature` tag:
+
+```yaml
+services:
+    acme_demo.form.extension.product_form:
+        class: Acme\Bundle\DemoBundle\Form\Extension\ProductFormExtension
+    tags:
+        - { name: oro_featuretogle.feature, feature: acme_feature }
+```
+
+## Custom Feature Voters
+
+Create a custom voter to implement custom feature availability logic:
+
+```php
+use Oro\Bundle\FeatureToggleBundle\Checker\Voter\VoterInterface;
+
+class FeatureVoter implements VoterInterface
+{
+    public function vote($feature, $scopeIdentifier = null)
+    {
+        if ($this->stateChecker($feature, $scopeIdentifier) === StateChecker::VALID_STATE) {
+            return self::FEATURE_ENABLED;
+        }
+        if ($this->stateChecker($feature, $scopeIdentifier) === StateChecker::INVALID_STATE) {
+            return self::FEATURE_DISABLED;
+        }
+
+        return self::FEATURE_ABSTAIN;
+    }
+}
+```
+
+Register the voter:
+
+```yaml
+services:
+    acme_demo.voter.feature_voter:
+        class: Acme\Bundle\DemoBundle\Voter\FeatureVoter
+        arguments: [ '@acme_demo.voter.state_checker' ]
+        tags:
+            - { name: oro_featuretogle.voter }
+```
+
+## Decision Strategies
+
+Three strategies are available for resolving feature access when multiple voters exist:
+
+| Strategy | Description |
+|----------|-------------|
+| `affirmative` | Grants access if one voter grants access |
+| `consensus` | Grants access if more voters grant than deny |
+| `unanimous` (default) | Grants access only if all voters grant access |
+
+Configure the strategy globally or per feature:
+
+```yaml
+oro_featuretoggle:
+    strategy: affirmative
+    allow_if_all_abstain: true
+    allow_if_equal_granted_denied: false
+```

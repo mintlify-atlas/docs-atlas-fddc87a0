@@ -1,0 +1,36 @@
+---
+title: "OAuth Authentication"
+description: "Overview of OAuth 2.0 authentication in Oro, including supported grant types and token generation."
+---
+
+[OAuth 2.0](https://oauth.net/2/) is the industry-standard protocol for authorization. It focuses on client developer simplicity while providing specific authorization flows for web applications, desktop applications, mobile phones, and other devices.
+
+Oro implements OAuth 2.0 via the OroOAuth2ServerBundle, which supports three grant types:
+
+- [OAuth 2.0 Authorization Code Grant](https://oauth.net/2/grant-types/authorization-code/) (with PKCE extension)
+- [OAuth 2.0 Client Credentials Grant](https://oauth.net/2/grant-types/client-credentials/)
+- [OAuth 2.0 Password Grant](https://oauth.net/2/grant-types/password/)
+
+For information on managing OAuth applications and generating credentials in the Oro application, see the Manage OAuth Applications and Manage Customer User OAuth Applications documentation.
+
+## Generating tokens
+
+<CardGroup cols={2}>
+  <Card title="Authorization Code Grant" icon="key" href="/api/authentication/oauth-authorization-code">
+    Redirect-based flow for web and mobile apps. Supports PKCE for public clients.
+  </Card>
+  <Card title="Client Credentials Grant" icon="server" href="/api/authentication/oauth-client-credentials">
+    Server-to-server flow using client ID and secret. No user interaction required.
+  </Card>
+  <Card title="Password Grant" icon="user" href="/api/authentication/oauth-password">
+    Directly exchange a username and password for an access token.
+  </Card>
+</CardGroup>
+
+<Note>
+  Private and public keys must be generated and placed on the server before OAuth authentication can be used. Contact your administrator if you see the error: *The encryption key does not exist.*
+</Note>
+
+<Note>
+  Access tokens for back-office and storefront API are not interchangeable. A token generated for the back-office application will be denied when used to access storefront API resources.
+</Note>

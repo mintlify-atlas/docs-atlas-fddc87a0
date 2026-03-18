@@ -1,0 +1,255 @@
+---
+title: Advanced Configuration
+description: Advanced orocloud.yaml configuration for deployment commands, webserver settings, WAF rules, mail settings, data sanitization, and environment synchronization.
+---
+
+## Deployment and maintenance configuration
+
+To modify configuration options for the maintenance agent, place an `orocloud.yaml` file in the Git repository root directory. If the application is not yet deployed, modifications can also be made in `/mnt/(ocom|ocrm)/app/orocloud.yaml`.
+
+<Note>
+- Do not use double quotes for any variables — use single quotes instead.
+- Do not use tabs for indentation in `orocloud.yaml` — use spaces only.
+</Note>
+
+Validate your configuration:
+
+```bash
+orocloud-cli config:validate
+orocloud-cli config:validate /mnt/ocom/app/orocloud.yaml
+```
+
+Valid changes are applied within 10 minutes or automatically during deployments.
+
+### Deployment commands
+
+```yaml
+---
+orocloud_options:
+  deployment:
+    install_commands:
+      - 'oro:install --sample-data=n --user-name=admin --user-email=admin@example.com --user-password=new_password --user-firstname=John --user-lastname=Doe --application-url=https://example.com --organization-name=Oro'
+    upgrade_commands:
+      - 'oro:platform:update'
+    pre_upgrade_commands:
+      - 'oro:maintenance-notification --message=Deploy\ start --subject=At\ UAT'
+    post_upgrade_commands:
+      - 'oro:maintenance-notification --message=Deploy\ finish --subject=At\ UAT'
+    git_clone_recursive: true
+    composer_command: '{{composer_cmd}} install --no-dev --optimize-autoloader'
+    db_extensions:
+      - 'uuid-ossp'
+      - 'pgcrypto'
+```
+
+<Note>
+For security purposes, avoid storing sensitive data (email, username, or password) in `orocloud.yaml`. When options like `user-name`, `user-email`, or `user-password` are omitted from `install_commands`, they are requested interactively during the deploy operation.
+</Note>
+
+## Application configuration
+
+Configure maintenance and error pages, backend prefix, and consumer debug mode:
+
+```yaml
+---
+orocloud_options:
+  application:
+    maintenance_page: 'public/maintenance.html'
+    error_pages:
+      403: 'public/403.html'
+      451: 'public/451.html'
+      501: 'public/501.html'
+      502: 'public/502.html'
+    error_pages_path: 'error_pages'
+    web_backend_prefix: '/my_admin_console_prefix'
+    consumers_debug_mode: true
+```
+
+Supported error codes: 403, 451, 501, 502, and 503. File matching works with response codes and hosts, like `503.$host.html` → `503.html`.
+
+<Note>
+The `web_backend_prefix` parameter must start with `/` but never end with `/` (e.g., `/admin`).
+</Note>
+
+## Webserver configuration
+
+### Redirects
+
+Configure URL redirects:
+
+```yaml
+---
+orocloud_options:
+  webserver:
+    redirects_map:
+      '/about_us_old': '/about'
+      '/news/new_event': 'https://corpsite.com/events/newest'
+      ~/about(\d[a-z]): /about#$1
+    redirects_map_include:
+      - 'redirects/website1.yml'
+      - '/mnt/maint-data/redirects.yml'
+```
+
+### X-Frame header
+
+- `header_x_frame: true` (default) — adds `X-Frame-Options: SAMEORIGIN` to prevent embedding in iframes.
+- `header_x_frame: false` — allows embedding in any iframe.
+- `header_x_frame_app_control: true` — lets the application control the header instead.
+
+### Locations
+
+Manage nginx locations with optional HTTP basic authentication and IP access control:
+
+```yaml
+---
+orocloud_options:
+  webserver:
+    locations:
+      'root':
+        type: 'php'
+        satisfy: any
+        location: '~ /index\.php(/|$)'
+        auth_basic_enable: true
+        auth_basic_userlist:
+          user1:
+            ensure: 'present'
+            password: 'password1'
+      'admin':
+        type: 'php'
+        location: '~ /index\.php/admin(/|$)'
+        allow:
+          - '127.0.0.1'
+        deny:
+          - 'all'
+```
+
+## WAF configuration
+
+OroCloud provides two layers of protection against excessive requests:
+
+1. **Request filtering** — filters HTTP requests by source IP, ASN, country, user agent, or URI. Blocked requests receive HTTP status 451.
+2. **Rate limiting** — detects crawling robots and excessive requests.
+
+### Access policy
+
+Define filtering rules in `orocloud.yaml`:
+
+```yaml
+---
+orocloud_options:
+  webserver:
+    access_policy:
+      'ip':
+        'type': 'allow'
+        'allow':
+          - '127.0.0.1'
+          - '192.168.0.1'
+          - '172.16.0.0/16'
+        'deny':
+          - '10.0.0.1'
+      'asn':
+        'type': 'allow'
+        'allow':
+          - '31898'
+      'country':
+        'type': 'deny'
+        'allow':
+          - 'US'
+          - 'CA'
+      'ua':
+        'allow':
+          - 'GoogleStackdriverMonitoring'
+        'deny':
+          - 'AcoiRobot'
+          - 'Wget'
+      'uri':
+        'allow':
+          - '~(^/api/(.*))'  
+    limit_whitelist:
+      - '8.8.8.8'
+      - '10.1.0.0/22'
+    limit_whitelist_uri:
+      - '~(^/admin/test/(.*))'
+```
+
+- **`ip`** — rules for source IP filtering
+- **`asn`** — rules for source ASN filtering
+- **`country`** — rules for originating country (ISO 3166 Alpha-2 codes). The `type` key defines the default policy: `deny` = allow only listed countries; `allow` = deny only listed countries.
+- **`ua`** — rules by user agent (regexp supported)
+- **`uri`** — allows requests to specific URIs, overriding other access_policy rules
+- **`limit_whitelist`** — IPs and subnets exempt from rate limiting
+- **`limit_whitelist_uri`** — URI patterns exempt from rate limiting
+
+## Mail settings
+
+Prevent test emails from being sent to real users on staging environments by whitelisting recipient domains:
+
+```yaml
+---
+orocloud_options:
+  mail:
+    whitelist:
+      - 'example.com'
+      - 'example.org'
+```
+
+<Note>
+In production environments, all domains are whitelisted. Adding a whitelist blocks emails to all other recipients.
+</Note>
+
+## Sanitizing configuration
+
+Configure sanitize rules for use with sanitized backups:
+
+```yaml
+---
+orocloud_options:
+  deployment:
+    sanitize:
+      rawsql_add_rules:
+        - 'TRUNCATE oro_message_queue_job_unique_test'
+      update_add_rules:
+        - '{ table: oro_email_test, columns: [{name: subject, method: md5}, {name: from_name, method: md5}] }'
+      custom_email_domain: 'example.com'
+```
+
+Available sanitize methods:
+
+| Method | Description |
+|--------|-------------|
+| `md5` | Replaces the original string with its MD5 hash |
+| `email` | Replaces email addresses with sanitized versions (optionally using `custom_email_domain`) |
+| `date` | Replaces date values with the current date and time |
+| `attachment` | Replaces attachment file content with a dummy blank image |
+
+## Environment data synchronization
+
+Synchronize data between cloud-based environments without filing a support request.
+
+List available target environments:
+
+```bash
+orocloud-cli dump:environments
+```
+
+Create a data dump and copy it to another environment:
+
+```bash
+orocloud-cli dump:create -e ocom-proj-stag1 -c db,media
+```
+
+List available dumps to restore:
+
+```bash
+orocloud-cli dump:list
+```
+
+Restore a dump in the target environment:
+
+```bash
+orocloud-cli dump:load {timestamp} --components=db
+```
+
+<Note>
+RabbitMQ messages sync is not supported. If the media component is selected, sync may take a long time. During `dump:load`, the database is always sanitized.
+</Note>

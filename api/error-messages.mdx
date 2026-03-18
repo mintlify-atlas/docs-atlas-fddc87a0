@@ -1,0 +1,70 @@
+---
+title: "Error Messages"
+description: "Structure and format of error responses returned by the Oro REST API."
+---
+
+Similar to an HTML error page, the API returns error information in a consumable format. Error representations follow the same structure as regular resource representations, with their own set of fields.
+
+## Error response format
+
+```json
+{
+  "errors": [
+    {
+      "status": "404",
+      "title": "not found http exception",
+      "detail": "An entity with the requested identifier does not exist."
+    }
+  ]
+}
+```
+
+<ResponseField name="errors" type="array">
+  An array of error objects.
+
+  <Expandable title="Error object fields">
+    <ResponseField name="status" type="string">
+      The HTTP status code applicable to the error, as a string.
+    </ResponseField>
+
+    <ResponseField name="title" type="string">
+      A short, human-readable summary of the problem type.
+    </ResponseField>
+
+    <ResponseField name="detail" type="string">
+      A human-readable explanation specific to this occurrence of the problem.
+    </ResponseField>
+
+    <ResponseField name="source" type="object">
+      An object containing references to the source of the error. Present when the error can be traced to a specific request field.
+
+      <Expandable title="source fields">
+        <ResponseField name="parameter" type="string">
+          The query parameter that caused the error.
+        </ResponseField>
+        <ResponseField name="pointer" type="string">
+          A JSON Pointer to the value in the request document that caused the error (e.g., `/data/0/attributes/name`).
+        </ResponseField>
+      </Expandable>
+    </ResponseField>
+  </Expandable>
+</ResponseField>
+
+## Example with source
+
+Errors that originate from a specific field or parameter include a `source` object:
+
+```json
+{
+  "errors": [{
+    "status": "400",
+    "title": "unexpected value exception",
+    "detail": "Expected integer value. Given \"aaa\".",
+    "source": {
+      "parameter": "filter[id]"
+    }
+  }]
+}
+```
+
+See [Filters](/api/filters) and [Response Status Codes](/api/response-status-codes) for related information.
