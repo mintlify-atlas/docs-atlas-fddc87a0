@@ -1,0 +1,318 @@
+{
+  "projectType": "saas",
+  "projectName": "Oro Documentation",
+  "projectDescription": "Comprehensive documentation for OroCommerce, OroCRM, and OroPlatform — covering user guides, backend and frontend developer guides, REST API references, cloud operations, and community contribution guidelines.",
+  "theme": "linden",
+  "primaryColor": "#b48c52",
+  "lightColor": null,
+  "darkColor": null,
+  "navigation": {
+    "tabs": [
+      {
+        "tab": "User Guide",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["user/index", "user/solution-architect/index", "user/concept-guides/index"]
+          },
+          {
+            "group": "Back-Office",
+            "pages": ["user/back-office/index"]
+          },
+          {
+            "group": "Storefront",
+            "pages": ["user/storefront/index"]
+          },
+          {
+            "group": "Integrations",
+            "pages": ["user/integrations/index"]
+          },
+          {
+            "group": "Glossary",
+            "pages": ["user/glossary"]
+          }
+        ]
+      },
+      {
+        "tab": "Backend Developer Guide",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["backend/index"]
+          },
+          {
+            "group": "Setup",
+            "pages": [
+              "backend/setup/index",
+              "backend/setup/system-requirements/index",
+              "backend/setup/dev-environment/index",
+              "backend/setup/installation/index",
+              "backend/setup/upgrade-to-new-version"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": ["backend/architecture/index"]
+          },
+          {
+            "group": "Entities & Data",
+            "pages": [
+              "backend/entities/index",
+              "backend/entities-data-management/index"
+            ]
+          },
+          {
+            "group": "Customization",
+            "pages": [
+              "backend/extension/index",
+              "backend/extend-commerce/index",
+              "backend/feature-toggle/index",
+              "backend/translations/index"
+            ]
+          },
+          {
+            "group": "Integrations",
+            "pages": ["backend/integrations/index"]
+          },
+          {
+            "group": "Security",
+            "pages": ["backend/security/index"]
+          },
+          {
+            "group": "System Configuration",
+            "pages": [
+              "backend/configuration/index",
+              "backend/system-configuration/index"
+            ]
+          },
+          {
+            "group": "Messaging & Background Tasks",
+            "pages": [
+              "backend/mq/index",
+              "backend/cron",
+              "backend/websockets/index",
+              "backend/logging/index"
+            ]
+          },
+          {
+            "group": "Testing",
+            "pages": ["backend/automated-tests/index"]
+          }
+        ]
+      },
+      {
+        "tab": "Frontend Developer Guide",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["frontend/index"]
+          },
+          {
+            "group": "Storefront",
+            "pages": [
+              "frontend/storefront/index",
+              "frontend/storefront/theme-configuration",
+              "frontend/storefront-style-guide/index"
+            ]
+          },
+          {
+            "group": "Back-Office UI",
+            "pages": ["frontend/back-office/index"]
+          },
+          {
+            "group": "JavaScript",
+            "pages": [
+              "frontend/javascript/index",
+              "frontend/javascript/javascript-modularity",
+              "frontend/javascript/page-component",
+              "frontend/javascript/frameworks-integration/index"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Web Services API",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": [
+              "api/index",
+              "api/enabling-api-feature",
+              "api/sandbox",
+              "api/client-requirements"
+            ]
+          },
+          {
+            "group": "Authentication",
+            "pages": [
+              "api/authentication/index",
+              "api/authentication/oauth",
+              "api/authentication/oauth-authorization-code",
+              "api/authentication/oauth-client-credentials",
+              "api/authentication/oauth-password"
+            ]
+          },
+          {
+            "group": "HTTP & Requests",
+            "pages": [
+              "api/http-methods",
+              "api/http-header-specifics",
+              "api/response-status-codes",
+              "api/error-messages",
+              "api/filters",
+              "api/simple-search",
+              "api/advanced-search"
+            ]
+          },
+          {
+            "group": "Resources & Operations",
+            "pages": [
+              "api/resource-fields",
+              "api/create-update-related-resources",
+              "api/upsert-operation",
+              "api/validate-operation",
+              "api/batch-api",
+              "api/sync-batch-api",
+              "api/checkout-api"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Bundles",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["bundles/index"]
+          },
+          {
+            "group": "Platform Bundles",
+            "pages": ["bundles/platform/index"]
+          },
+          {
+            "group": "Commerce Bundles",
+            "pages": ["bundles/commerce/index"]
+          },
+          {
+            "group": "CRM Bundles",
+            "pages": ["bundles/crm/index"]
+          }
+        ]
+      },
+      {
+        "tab": "OroCloud",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["cloud/index", "cloud/overview"]
+          },
+          {
+            "group": "Onboarding",
+            "pages": [
+              "cloud/onboarding/index",
+              "cloud/onboarding/ssh-access",
+              "cloud/onboarding/domain-name-ssl",
+              "cloud/onboarding/smtp",
+              "cloud/connect-vpn"
+            ]
+          },
+          {
+            "group": "Architecture",
+            "pages": [
+              "cloud/architecture/index",
+              "cloud/architecture/mq"
+            ]
+          },
+          {
+            "group": "Maintenance",
+            "pages": [
+              "cloud/maintenance/index",
+              "cloud/maintenance/basic-use",
+              "cloud/maintenance/advanced-use",
+              "cloud/maintenance/env-vars",
+              "cloud/maintenance/patches",
+              "cloud/maintenance/scheduled-tasks",
+              "cloud/maintenance/errors",
+              "cloud/maintenance/faq"
+            ]
+          },
+          {
+            "group": "Security",
+            "pages": [
+              "cloud/security/index",
+              "cloud/security/shared-responsibility-model",
+              "cloud/security/best-practices"
+            ]
+          },
+          {
+            "group": "Operations",
+            "pages": [
+              "cloud/monitoring",
+              "cloud/environments",
+              "cloud/support"
+            ]
+          }
+        ]
+      },
+      {
+        "tab": "Community",
+        "groups": [
+          {
+            "group": "Overview",
+            "pages": ["community/index"]
+          },
+          {
+            "group": "Contribute",
+            "pages": [
+              "community/contribute/index",
+              "community/contribute/code-style",
+              "community/contribute/code-version-control",
+              "community/contribute/code-logging",
+              "community/contribute/code-ui-translations",
+              "community/contribute/documentation"
+            ]
+          },
+          {
+            "group": "Report Issues",
+            "pages": [
+              "community/report-issues/index",
+              "community/report-issues/code",
+              "community/report-issues/doc",
+              "community/report-issues/translation",
+              "community/report-issues/security"
+            ]
+          },
+          {
+            "group": "Policies",
+            "pages": [
+              "community/backward-compatibility-promise",
+              "community/release-process"
+            ]
+          }
+        ]
+      }
+    ]
+  },
+  "keyFeatures": [
+    "Comprehensive B2B eCommerce platform (OroCommerce) with storefront and back-office documentation",
+    "REST API conforming to JSON:API specification with OAuth 2.0 authentication",
+    "Backend developer guides for entity management, security, integrations, and message queues",
+    "Frontend developer guides for storefront theming, layout system, and JavaScript modularity",
+    "OroCloud infrastructure documentation covering deployment, monitoring, and security",
+    "Extensive bundle documentation for Platform, Commerce, and CRM bundles",
+    "Community contribution guides covering code style, version control, and issue reporting"
+  ],
+  "publicApiSurface": [
+    "GET /api/{resource_name} — List resources",
+    "GET /api/{resource_name}/{id} — Get resource by ID",
+    "POST /api/{resource_name} — Create resource",
+    "PATCH /api/{resource_name}/{id} — Update resource",
+    "DELETE /api/{resource_name}/{id} — Delete resource",
+    "POST /api/{resource_name}/{id}/relationships/{association} — Update relationships",
+    "POST /api/batch — Batch API for bulk operations",
+    "POST /api/checkouts — Checkout API",
+    "OAuth 2.0 Authorization Code flow",
+    "OAuth 2.0 Client Credentials flow",
+    "OAuth 2.0 Password grant flow"
+  ]
+}
